@@ -40,7 +40,7 @@
 
                 </li>
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="{{route("admin.categories.index")}}" class="nav-link">
                         <i class="nav-icon bi bi-palette"></i>
                         <p>Categories</p>
                     </a>

@@ -74,8 +74,20 @@
     @include('admin.header')
 @show
 @include('admin.sidemenu')
+    <div class="content-wrapper">
 
-@yield('content')
+        @if(session('success'))
+            <div class="container-fluid mt-3">
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        @endif
+
+        @yield('content')
+
+    </div>
 
 @section('footer')
     @include('admin.footer')

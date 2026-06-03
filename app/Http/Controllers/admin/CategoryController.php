@@ -13,7 +13,8 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        return view('admin.categories.index');
+        $categories = Category::with('parent')->get();
+        return view('admin.categories.index', compact('categories'));
     }
 
     /**
@@ -21,7 +22,8 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        //
+        $categories = Category::with('parent')->get();
+        return view('admin.categories.create', compact('categories'));
     }
 
     /**
@@ -29,7 +31,33 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validatedData = $request->validate([
+            'parent_id' => 'nullable|exists:categories,id',
+            'title' => 'nullable|string|max:255',
+            'keywords' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'status' => 'required|boolean',
+
+        ]);
+
+        $category = new Category();
+
+        $category->parent_id = $validatedData['parent_id'] ?? null;
+        $category->title = $validatedData['title'] ?? null;
+        $category->keywords = $validatedData['keywords'] ?? null;
+        $category->description = $validatedData['description'] ?? null;
+        $category->status = $validatedData['status'] ?? 0;
+        $category->image = $validatedData['image'] ?? null;
+
+        if($request->hasFile('image')){
+            $validatedData['image'] =
+                $category->image = $request->file('image')->store('categories', 'public');
+        }
+
+        $category->save();
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category created successfully.');
     }
 
     /**
@@ -37,7 +65,8 @@ class CategoryController extends Controller
      */
     public function show(Category $category)
     {
-        //
+        $category->load('parent', 'children');
+        return view('admin.categories.show', compact('category'));
     }
 
     /**
@@ -45,7 +74,9 @@ class CategoryController extends Controller
      */
     public function edit(Category $category)
     {
-        //
+
+        $categories = Category::with('parent')->get();
+        return view('admin.categories.edit', compact('categories', 'category'));
     }
 
     /**
@@ -53,7 +84,21 @@ class CategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
-        //
+        $validatedData = $request->validate([
+            'parent_id' => 'nullable|exists:categories,id',
+            'title' => 'nullable|string|max:255',
+            'keywords' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'status' => 'required|boolean',
+
+        ]);
+        if($request->hasFile('image')){
+            $validatedData['image'] = $request->file('image')->store('categories', 'public');
+        }
+
+        $category->update($validatedData);
+        return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully.');
     }
 
     /**
@@ -61,6 +106,7 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        //
+        $category->delete();
+        return redirect()->route('admin.categories.index')->with('success', 'Category deleted successfully.');
     }
 }

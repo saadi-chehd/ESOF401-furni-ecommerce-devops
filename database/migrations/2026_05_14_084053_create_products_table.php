@@ -18,7 +18,7 @@ return new class extends Migration
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
             $table->foreignId('user_id')
-                ->constrained('categories')
+                ->constrained()
                 ->onDelete('cascade');;
             $table->string('title');
             $table->string('keywords')->nullable();

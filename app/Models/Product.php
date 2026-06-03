@@ -8,9 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Product extends Model
 {
     protected $fillable = [
+        'user_id',
+        'category_id',
         'title',
+        'keywords',
+        'description',
+        'detail',
+        'image',
         'price',
         'stock',
+        'minstock',
+        'discount',
+        'status',
     ];
     public function category(): BelongsTo
     {

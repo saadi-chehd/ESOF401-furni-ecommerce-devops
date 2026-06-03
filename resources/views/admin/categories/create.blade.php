@@ -1,119 +1,137 @@
 @extends('layouts.admin')
+
 @section('title') Add Category @endsection
+
 @section('content')
+
     <main class="app-main">
-        <!--begin::App Content Header-->
+
+        <!-- Header -->
         <div class="app-content-header">
-            <!--begin::Container-->
             <div class="container-fluid">
-                <!--begin::Row-->
-                <div class="row">
+
+                <div class="row align-items-center">
+
                     <div class="col-sm-6">
-                        <h3 class="mb-0">Add Category</h3>
+                        <h3 style="color:#3f5f45;">Add Category</h3>
                     </div>
+
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-end">
                             <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Add Category</li>
+                            <li class="breadcrumb-item active">Add Category</li>
                         </ol>
                     </div>
+
                 </div>
-                <!--end::Row-->
+
             </div>
-            <!--end::Container-->
         </div>
-        <!--end::App Content Header-->
-        <!--begin::App Content-->
+
+        <!-- Form -->
         <div class="app-content">
-            <!--begin::Container-->
             <div class="container-fluid">
 
-                <div class="card card-primary card-outline mb-4">
-                    <!--begin::Header-->
-                    <div class="card-header">
-                        <div class="card-title">Quick Example</div>
+                <div class="card shadow-sm border-0"
+                     style="border-top:4px solid #4f6f52;">
+
+                    <div class="card-header"
+                         style="background:#3f5f45; color:white;">
+                        <h5 class="mb-0">Create New Category</h5>
                     </div>
-                    <!--end::Header-->
-                    <!--begin::Form-->
-                    <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
-                        <!--begin::Body-->
+
+                    <form action="{{ route('admin.categories.store') }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+
                         @csrf
+
                         <div class="card-body">
+
+                            <!-- Parent -->
                             <div class="mb-3">
-                                <label class="form-label">Parent</label>
-                                <select
-                                    type="text"
-                                    class="form-control"
-                                    id="parent_id"
-                                    name="parent_id"
-                                >
+                                <label class="form-label">Parent Category</label>
+
+                                <select name="parent_id"
+                                        class="form-control">
+
                                     <option value="">Main Category</option>
+
                                     @foreach($categories as $category)
-                                        <option value="{{$category->id}}" >
-                                            @if($category->parent_id && $category->parent_id != 0)
-                                                {{ $category->full_path }}
-                                            @endif
-                                            {{$category->title}}
+
+                                        <option value="{{ $category->id }}">
+                                            {{ $category->full_path ?? $category->title }}
                                         </option>
+
                                     @endforeach
+
                                 </select>
                             </div>
+
+                            <!-- Title -->
                             <div class="mb-3">
                                 <label class="form-label">Title</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="title"
-                                    name="title"
-                                />
+                                <input type="text"
+                                       name="title"
+                                       class="form-control"
+                                       required>
                             </div>
+
+                            <!-- Keywords -->
                             <div class="mb-3">
                                 <label class="form-label">Keywords</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="keywords"
-                                    name="keywords"
-                                />
+                                <input type="text"
+                                       name="keywords"
+                                       class="form-control">
                             </div>
+
+                            <!-- Description -->
                             <div class="mb-3">
                                 <label class="form-label">Description</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="description"
-                                    name="description"
-                                />
+                                <input type="text"
+                                       name="description"
+                                       class="form-control">
                             </div>
 
-                            <div class="input-group mb-3">
-                                <input type="file" class="form-control" id="image" name="image" />
-                                <label class="input-group-text" for="inputGroupFile02">Upload</label>
+                            <!-- Image -->
+                            <div class="mb-3">
+                                <label class="form-label">Image</label>
+                                <input type="file"
+                                       name="image"
+                                       class="form-control">
                             </div>
+
+                            <!-- Status -->
                             <div class="mb-3">
                                 <label class="form-label">Status</label>
-                                <select id="status" name="status" class="form-control">
-                                    <option value="1">True</option>
-                                    <option value="0">False</option>
-                                </select>
 
+                                <select name="status"
+                                        class="form-control">
+
+                                    <option value="1">Active</option>
+                                    <option value="0">Passive</option>
+
+                                </select>
                             </div>
 
                         </div>
-                        <!--end::Body-->
-                        <!--begin::Footer-->
+
+                        <!-- Footer -->
                         <div class="card-footer">
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit"
+                                    class="btn"
+                                    style="background:#4f6f52; color:white;">
+                                Save Category
+                            </button>
                         </div>
-                        <!--end::Footer-->
+
                     </form>
-                    <!--end::Form-->
+
                 </div>
 
             </div>
-            <!--end::Container-->
         </div>
-        <!--end::App Content-->
+
     </main>
 
 @endsection

@@ -146,6 +146,15 @@
                         <p>Informational</p>
                     </a>
                 </li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit" class="btn btn-outline-danger">
+                           Logout
+                        </button>
+                    </form>
+                </li>
 
             </ul>
 

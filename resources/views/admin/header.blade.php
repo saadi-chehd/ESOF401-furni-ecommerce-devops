@@ -110,7 +110,14 @@
 
                     <li class="user-footer">
                         <a href="#" class="btn btn-outline-secondary btn-sm">Profile</a>
-                        <a href="#" class="btn btn-outline-danger btn-sm float-end">Logout</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+
+                            <button type="submit" class="btn btn-outline-danger float-end">
+                                Logout
+                            </button>
+                        </form>
+
                     </li>
 
                 </ul>

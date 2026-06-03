@@ -1,52 +1,55 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\ProductController;
-use App\Http\Controllers\HomeController;
-use Illuminate\Support\Facades\Route;
-
 Route::get('/', [HomeController::class, 'index'])->name('front.home');
 
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'role:admin'])
+    ->group(function () {
 
-    // Dashboard
-    Route::get('/', [AdminController::class, 'index'])->name('index');
+        Route::get('/', [AdminController::class, 'index'])->name('index');
 
-    // Categories
-    Route::prefix('categories')->name('categories.')->group(function () {
+        // Categories
+        Route::prefix('categories')->name('categories.')->group(function () {
 
-        Route::get('/', [CategoryController::class, 'index'])->name('index');
+            Route::get('/', [CategoryController::class, 'index'])->name('index');
+            Route::get('/create', [CategoryController::class, 'create'])->name('create');
+            Route::post('/store', [CategoryController::class, 'store'])->name('store');
+            Route::get('/{category}', [CategoryController::class, 'show'])->name('show');
+            Route::get('/{category}/edit', [CategoryController::class, 'edit'])->name('edit');
+            Route::put('/{category}/update', [CategoryController::class, 'update'])->name('update');
+            Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+        });
 
-        Route::get('/create', [CategoryController::class, 'create'])->name('create');
+        // Products
+        Route::prefix('products')->name('products.')->group(function () {
 
-        Route::post('/store', [CategoryController::class, 'store'])->name('store');
-
-        Route::get('/{category}', [CategoryController::class, 'show'])->name('show');
-
-        Route::get('/{category}/edit', [CategoryController::class, 'edit'])->name('edit');
-
-        Route::put('/{category}/update', [CategoryController::class, 'update'])->name('update');
-
-        Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
+            Route::get('/', [ProductController::class, 'index'])->name('index');
+            Route::get('/create', [ProductController::class, 'create'])->name('create');
+            Route::post('/store', [ProductController::class, 'store'])->name('store');
+            Route::get('/{product}', [ProductController::class, 'show'])->name('show');
+            Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('edit');
+            Route::put('/{product}/update', [ProductController::class, 'update'])->name('update');
+            Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
+        });
     });
 
-    // Products
-    Route::prefix('products')->name('products.')->group(function () {
+Route::middleware('auth')->group(function () {
 
-        Route::get('/', [ProductController::class, 'index'])->name('index');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
-        Route::get('/create', [ProductController::class, 'create'])->name('create');
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
-        Route::post('/store', [ProductController::class, 'store'])->name('store');
-
-        Route::get('/{product}', [ProductController::class, 'show'])->name('show');
-
-        Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('edit');
-
-        Route::put('/{product}/update', [ProductController::class, 'update'])->name('update');
-
-        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
-    });
-
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 });
+
+require __DIR__.'/auth.php';

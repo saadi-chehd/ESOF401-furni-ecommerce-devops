@@ -43,6 +43,7 @@ class OrderController extends Controller
                 'Order updated successfully.'
             );
     }
+
     public function status($status)
     {
         $orders = Order::where('status', $status)

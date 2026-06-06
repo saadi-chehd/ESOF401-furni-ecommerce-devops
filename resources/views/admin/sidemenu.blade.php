@@ -134,7 +134,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link" style="color:#d9e6dd;">
+                    <a href="{{route("admin.users.index")}}" class="nav-link" style="color:#d9e6dd;">
                         <i class="nav-icon bi bi-circle text-warning"></i>
                         <p>Users</p>
                     </a>

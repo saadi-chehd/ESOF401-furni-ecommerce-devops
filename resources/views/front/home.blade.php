@@ -28,61 +28,69 @@
     <!-- Start Product Section -->
     <div class="product-section">
         <div class="container">
-            <div class="row">
 
-                <!-- Start Column 1 -->
-                <div class="col-md-12 col-lg-3 mb-5 mb-lg-0">
-                    <h2 class="mb-4 section-title">Crafted with excellent material.</h2>
-                    <p class="mb-4">Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate velit imperdiet dolor tempor tristique. </p>
-                    <p><a href="shop.html" class="btn">Explore</a></p>
+            <div class="row mb-5">
+
+                <div class="col-lg-6">
+                    <h2 class="section-title">
+                        Featured Products
+                    </h2>
+
+                    <p>
+                        Discover some of our most popular furniture pieces
+                        carefully selected for comfort, style, and quality.
+                    </p>
                 </div>
-                <!-- End Column 1 -->
 
-                <!-- Start Column 2 -->
-                <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
-                    <a class="product-item" href="cart.html">
-                        <img src="{{asset('assets')}}/images/product-1.png" class="img-fluid product-thumbnail">
-                        <h3 class="product-title">Nordic Chair</h3>
-                        <strong class="product-price">$50.00</strong>
-
-                        <span class="icon-cross">
-								<img src="{{asset('assets')}}/images/cross.svg" class="img-fluid">
-							</span>
+                <div class="col-lg-6 text-lg-end">
+                    <a href="{{route('front.products.index')}}"
+                       class="btn btn-secondary">
+                        Explore All Products
                     </a>
                 </div>
-                <!-- End Column 2 -->
-
-                <!-- Start Column 3 -->
-                <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
-                    <a class="product-item" href="cart.html">
-                        <img src="{{asset('assets')}}/images/product-2.png" class="img-fluid product-thumbnail">
-                        <h3 class="product-title">Kruzo Aero Chair</h3>
-                        <strong class="product-price">$78.00</strong>
-
-                        <span class="icon-cross">
-								<img src="{{asset('assets')}}/images/cross.svg" class="img-fluid">
-							</span>
-                    </a>
-                </div>
-                <!-- End Column 3 -->
-
-                <!-- Start Column 4 -->
-                <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
-                    <a class="product-item" href="cart.html">
-                        <img src="{{asset('assets')}}/images/product-3.png" class="img-fluid product-thumbnail">
-                        <h3 class="product-title">Ergonomic Chair</h3>
-                        <strong class="product-price">$43.00</strong>
-
-                        <span class="icon-cross">
-								<img src="{{asset('assets')}}/images/cross.svg" class="img-fluid">
-							</span>
-                    </a>
-                </div>
-                <!-- End Column 4 -->
 
             </div>
+
+            <div class="row">
+
+                @foreach($deals->take(4) as $product)
+
+                    <div class="col-12 col-md-6 col-lg-3 mb-5">
+
+                        <a class="product-item"
+                           href="{{route('front.product.show', $product->id)}}">
+
+                            <img
+                                src="{{ asset('storage/'.$product->image) }}"
+                                class="img-fluid product-thumbnail"
+                                style="
+                            height:250px;
+                            width:100%;
+                            object-fit:cover;
+                        "
+                            >
+
+                            <h3 class="product-title">
+                                {{ $product->title }}
+                            </h3>
+
+                            <strong class="product-price">
+                                ${{ $product->price }}
+                            </strong>
+
+                        </a>
+
+                    </div>
+
+                @endforeach
+
+            </div>
+
         </div>
+
+
     </div>
+
     <!-- End Product Section -->
 
     <!-- Start Why Choose Us Section -->
@@ -276,4 +284,62 @@
             </div>
         </div>
     </div>
+    <div class="container relative mb-5">
+
+        <div class="sofa-img">
+            <img src="{{ asset('assets/images/sofa.png') }}"
+                 alt="Image"
+                 class="img-fluid">
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-8">
+
+                <div class="subscription-form">
+
+                    <h3 class="d-flex align-items-center">
+
+                <span class="me-1">
+                    <img src="{{ asset('assets/images/envelope-outline.svg') }}"
+                         alt="Image"
+                         class="img-fluid">
+                </span>
+
+                        <span>
+                    Subscribe to Our Newsletter
+                </span>
+
+                    </h3>
+
+                    <form action="#" class="row g-3">
+
+                        <div class="col-auto">
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Enter your name">
+                        </div>
+
+                        <div class="col-auto">
+                            <input type="email"
+                                   class="form-control"
+                                   placeholder="Enter your email">
+                        </div>
+
+                        <div class="col-auto">
+                            <button class="btn btn-primary">
+                                <span class="fa fa-paper-plane"></span>
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 @endsection

@@ -1,12 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\ProductController;
+use App\Http\Controllers\Front\ProductController as FrontProductController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+
 Route::get('/', [HomeController::class, 'index'])->name('front.home');
+Route::get('/products', [FrontProductController::class, 'index'])
+    ->name('front.products.index');
+
+Route::get('/product/{product}', [FrontProductController::class, 'show'])
+    ->name('front.product.show');
 
 Route::prefix('admin')
     ->name('admin.')

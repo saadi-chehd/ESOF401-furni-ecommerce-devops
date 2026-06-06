@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        $categories = Category::where('parent_id', '=', 0)->with('children')->get();
+        $deals = Product::latest()->take(8)->get();
         $title = 'Home Page';
         $message = 'Welcome to home page';
 
-        return view('front.home', compact('title', 'message'));
+        return view('front.home', compact('title', 'message', 'categories', 'deals'));
     }
 }

@@ -9,14 +9,87 @@
 
         <div class="collapse navbar-collapse" id="navbarsFurni">
             <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
+                <style>
+                    .dropdown-menu {
+                        min-width: 250px;
+                        background: #112b21;
+                        border: none;
+                        border-radius: 12px;
+                        box-shadow: 0 10px 25px rgba(0,0,0,.12);
+                    }
+
+                    .dropdown-item {
+                        color: #333 !important;
+                    }
+
+                    .dropdown-item:hover {
+                        background: #3b5d50;
+                        color: white !important;
+                    }
+                </style>
+
                 <li class="nav-item active">
-                    <a class="nav-link" href="index.html">Home</a>
+                    <a class="nav-link" href="{{ route('front.home') }}">
+                        Home
+                    </a>
                 </li>
-                <li><a class="nav-link" href="shop.html">Shop</a></li>
-                <li><a class="nav-link" href="about.html">About us</a></li>
-                <li><a class="nav-link" href="services.html">Services</a></li>
-                <li><a class="nav-link" href="blog.html">Blog</a></li>
-                <li><a class="nav-link" href="contact.html">Contact us</a></li>
+
+                <li class="nav-item dropdown">
+
+                    <a class="nav-link dropdown-toggle"
+                       href="#"
+                       id="categoriesDropdown"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+                        Categories
+                    </a>
+
+                    <ul class="dropdown-menu">
+
+                        @foreach($headerCategories as $category)
+
+                            <li>
+                                <div class="px-3 py-2 fw-bold"
+                                     style="color:#3b5d50; background:#f8f9fa;">
+                                    {{ $category->title }}
+                                </div>
+                            </li>
+
+                            @foreach($category->children as $child)
+
+                                <li>
+                                    <a class="dropdown-item ps-4 text-dark" href="#">
+                                        └ {{ $child->title }}
+                                    </a>
+                                </li>
+
+                            @endforeach
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                        @endforeach
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a class="nav-link" href="#">About Us</a>
+                </li>
+
+                <li>
+                    <a class="nav-link" href="#">Services</a>
+                </li>
+
+                <li>
+                    <a class="nav-link" href="#">Blog</a>
+                </li>
+
+                <li>
+                    <a class="nav-link" href="#">Contact Us</a>
+                </li>
             </ul>
 
             <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">

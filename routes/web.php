@@ -3,7 +3,9 @@
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\ProductController;
-use App\Http\Controllers\Front\ProductController as FrontProductController;
+use App\Http\Controllers\front\ProductController as FrontProductController;
+use App\Http\Controllers\front\CartController;
+use App\Http\Controllers\front\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +16,10 @@ Route::get('/products', [FrontProductController::class, 'index'])
 
 Route::get('/product/{product}', [FrontProductController::class, 'show'])
     ->name('front.product.show');
+
+Route::get('/category/{category}',
+    [HomeController::class, 'category'])
+    ->name('front.category');
 
 Route::prefix('admin')
     ->name('admin.')
@@ -57,6 +63,27 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
+
+    Route::get('/cart',
+        [CartController::class,'index'])
+        ->name('cart.index');
+
+    Route::post('/cart/add/{product}',
+        [CartController::class,'add'])
+        ->name('cart.add');
+    Route::post('/cart/update/{cart}',
+        [CartController::class,'update'])
+        ->name('cart.update');
+    Route::delete('/cart/remove/{cart}',
+        [CartController::class,'remove'])
+        ->name('cart.remove');
+    Route::get('/checkout',
+        [OrderController::class,'checkout'])
+        ->name('checkout');
+
+    Route::post('/place-order',
+        [OrderController::class,'placeOrder'])
+        ->name('place.order');
 });
 
 require __DIR__.'/auth.php';

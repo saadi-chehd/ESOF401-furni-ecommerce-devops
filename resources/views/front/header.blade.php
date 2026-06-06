@@ -49,16 +49,16 @@
                         @foreach($headerCategories as $category)
 
                             <li>
-                                <div class="px-3 py-2 fw-bold"
-                                     style="color:#3b5d50; background:#f8f9fa;">
+                                <a class="px-3 py-2 fw-bold dropdown-item"
+                                      href="{{ route('front.category', $category->id) }}">
                                     {{ $category->title }}
-                                </div>
+                                </a>
                             </li>
 
                             @foreach($category->children as $child)
 
                                 <li>
-                                    <a class="dropdown-item ps-4 text-dark" href="#">
+                                    <a class="dropdown-item ps-4 text-dark" href="{{ route('front.category', $child->id)}} }}">
                                         └ {{ $child->title }}
                                     </a>
                                 </li>
@@ -94,7 +94,7 @@
 
             <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
                 <li><a class="nav-link" href="#"><img src="{{asset('assets')}}/images/user.svg"></a></li>
-                <li><a class="nav-link" href="cart.html"><img src="{{asset('assets')}}/images/cart.svg"></a></li>
+                <li><a class="nav-link" href="{{route('cart.index')}}"><img src="{{asset('assets')}}/images/cart.svg"></a></li>
             </ul>
         </div>
     </div>

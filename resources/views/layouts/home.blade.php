@@ -17,6 +17,13 @@
     @show
 </head>
 <body>
+@if(session('success'))
+    <div class="container mt-4">
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    </div>
+@endif
 @section('header')
     @include('front.header')
 @show

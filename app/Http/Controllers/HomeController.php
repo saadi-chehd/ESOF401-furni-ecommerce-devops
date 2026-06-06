@@ -17,4 +17,17 @@ class HomeController extends Controller
 
         return view('front.home', compact('title', 'message', 'categories', 'deals'));
     }
+
+    public function category(Category $category)
+    {
+        $categoryIds = [$category->id];
+
+        foreach ($category->children as $child) {
+            $categoryIds[] = $child->id;
+        }
+
+        $products = Product::whereIn('category_id', $categoryIds)->get();
+
+        return view('front.products', compact('products', 'category'));
+    }
 }

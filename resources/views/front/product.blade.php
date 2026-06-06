@@ -40,6 +40,15 @@
                     </p>
 
                 </div>
+                <div class="col-md-6">
+                    <form action="{{route('cart.add', $product->id)}}" method="POST">
+                        @csrf
+                        <input type="number" name="quantity" value="1" min="1">
+                        <button type="submit" class="btn btn-primary">
+                            Add To Cart
+                        </button>
+                    </form>
+                </div>
 
             </div>
 

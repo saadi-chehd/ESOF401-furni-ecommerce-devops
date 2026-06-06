@@ -62,8 +62,8 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a href="#" class="nav-link" style="color:#d9e6dd;">
+                <li class="nav-item menu-open">
+                    <a href="{{route('admin.orders.index')}}" class="nav-link" style="color:#d9e6dd;">
                         <i class="nav-icon bi bi-box-seam-fill"></i>
                         <p>Orders <i class="nav-arrow bi bi-chevron-right"></i></p>
                     </a>
@@ -71,35 +71,35 @@
                     <ul class="nav nav-treeview">
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link" style="color:#c8d8cc;">
+                            <a href="{{ route('admin.orders.status','New') }}" class="nav-link" style="color:#c8d8cc;">
                                 <i class="nav-icon bi bi-circle"></i>
                                 <p>New Orders</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link" style="color:#c8d8cc;">
+                            <a href="{{ route('admin.orders.status','Accepted') }}" class="nav-link" style="color:#c8d8cc;">
                                 <i class="nav-icon bi bi-circle"></i>
                                 <p>Accepted Orders</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link" style="color:#c8d8cc;">
+                            <a href="{{ route('admin.orders.status','OnShipping') }}" class="nav-link" style="color:#c8d8cc;">
                                 <i class="nav-icon bi bi-circle"></i>
                                 <p>On Shipping Orders</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link" style="color:#c8d8cc;">
+                            <a href="{{ route('admin.orders.status','Completed') }}" class="nav-link" style="color:#c8d8cc;">
                                 <i class="nav-icon bi bi-circle"></i>
-                                <p>Shipped Orders</p>
+                                <p>Completed Orders</p>
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a href="#" class="nav-link" style="color:#c8d8cc;">
+                            <a href="{{ route('admin.orders.status','Cancelled') }}" class="nav-link" style="color:#c8d8cc;">
                                 <i class="nav-icon bi bi-circle"></i>
                                 <p>Cancelled Orders</p>
                             </a>

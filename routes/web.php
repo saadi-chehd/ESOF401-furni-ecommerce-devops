@@ -5,7 +5,8 @@ use App\Http\Controllers\admin\CategoryController;
 use App\Http\Controllers\admin\ProductController;
 use App\Http\Controllers\front\ProductController as FrontProductController;
 use App\Http\Controllers\front\CartController;
-use App\Http\Controllers\front\OrderController;
+use App\Http\Controllers\front\OrderController as FrontOrderController;
+use App\Http\Controllers\admin\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,24 @@ Route::prefix('admin')
             Route::put('/{product}/update', [ProductController::class, 'update'])->name('update');
             Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
         });
+        Route::prefix('orders')->name('orders.')->group(function () {
+
+            Route::get('/', [OrderController::class,'index'])
+                ->name('index');
+
+            Route::get('/status/{status}',
+                [OrderController::class,'status'])
+                ->name('status');
+
+            Route::get('/{order}',
+                [OrderController::class,'show'])
+                ->name('show');
+
+            Route::put('/{order}/status',
+                [OrderController::class,'updateStatus'])
+                ->name('updateStatus');
+
+        });
     });
 
 Route::middleware('auth')->group(function () {
@@ -78,11 +97,11 @@ Route::middleware('auth')->group(function () {
         [CartController::class,'remove'])
         ->name('cart.remove');
     Route::get('/checkout',
-        [OrderController::class,'checkout'])
+        [FrontOrderController::class,'checkout'])
         ->name('checkout');
 
     Route::post('/place-order',
-        [OrderController::class,'placeOrder'])
+        [FrontOrderController::class,'placeOrder'])
         ->name('place.order');
 });
 

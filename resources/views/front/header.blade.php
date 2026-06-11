@@ -93,8 +93,105 @@
             </ul>
 
             <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
-                <li><a class="nav-link" href="#"><img src="{{asset('assets')}}/images/user.svg"></a></li>
-                <li><a class="nav-link" href="{{route('cart.index')}}"><img src="{{asset('assets')}}/images/cart.svg"></a></li>
+
+                @auth
+
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle d-flex align-items-center"
+                           href="#"
+                           data-bs-toggle="dropdown">
+
+                            <img src="{{ asset('assets') }}/images/user.svg"
+                                 class="me-2">
+
+                            {{ Auth::user()->name }}
+
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                    <span class="dropdown-item-text fw-bold">
+                        {{ Auth::user()->name }}
+                    </span>
+                            </li>
+
+                            <li>
+                    <span class="dropdown-item-text text-muted">
+                        {{ Auth::user()->email }}
+                    </span>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ route('profile.edit') }}">
+                                    My Profile
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ route('cart.index') }}">
+                                    My Cart
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                            <li>
+
+                                <form method="POST"
+                                      action="{{ route('logout') }}">
+
+                                    @csrf
+
+                                    <button type="submit"
+                                            class="dropdown-item text-danger">
+
+                                        Logout
+
+                                    </button>
+
+                                </form>
+
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+                @else
+
+                    <li>
+                        <a class="nav-link text-white"
+                           href="{{ route('login') }}">
+                            Login
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="nav-link text-white"
+                           href="{{ route('register') }}">
+                            Register
+                        </a>
+                    </li>
+
+                @endauth
+
+                <li>
+                    <a class="nav-link"
+                       href="{{ route('cart.index') }}">
+                        <img src="{{ asset('assets') }}/images/cart.svg">
+                    </a>
+                </li>
+
             </ul>
         </div>
     </div>

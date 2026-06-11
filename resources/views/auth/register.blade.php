@@ -1,52 +1,112 @@
 <x-guest-layout>
+
+    <div class="text-center mb-4">
+
+        <h2 style="
+            color:#3b5d50;
+            font-size:32px;
+            font-weight:700;
+        ">
+            Create Account
+        </h2>
+
+        <p style="color:#777;">
+            Join Furni and start shopping
+        </p>
+
+    </div>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+
+            <input
+                type="text"
+                name="name"
+                value="{{ old('name') }}"
+                required
+                class="form-control"
+            >
+
+            @error('name')
+            <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="mb-3">
+            <label class="form-label">Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                required
+                class="form-control"
+            >
+
+            @error('email')
+            <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <div class="mb-3">
+            <label class="form-label">Password</label>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
+            <input
+                type="password"
+                name="password"
+                required
+                class="form-control"
+            >
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            @error('password')
+            <small class="text-danger">{{ $message }}</small>
+            @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+        <div class="mb-4">
+            <label class="form-label">
+                Confirm Password
+            </label>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+            <input
+                type="password"
+                name="password_confirmation"
+                required
+                class="form-control"
+            >
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
+        <button
+            type="submit"
+            class="btn w-100"
+            style="
+                background:#3b5d50;
+                color:white;
+                padding:12px;
+                border-radius:10px;
+            "
+        >
+            Create Account
+        </button>
+
+        <div class="text-center mt-3">
+
+            <a
+                href="{{ route('login') }}"
+                style="
+                    color:#3b5d50;
+                    text-decoration:none;
+                    font-weight:600;
+                "
+            >
+                Already have an account?
             </a>
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
         </div>
+
     </form>
+
 </x-guest-layout>

@@ -21,15 +21,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-
-            $view->with(
-                'headerCategories',
-                Category::whereNull('parent_id')
+            try {
+                $categories = Category::whereNull('parent_id')
                     ->orWhere('parent_id', 0)
                     ->with('children')
-                    ->get()
-            );
+                    ->get();
+            } catch (\Throwable $e) {
+                $categories = collect();
+            }
 
+            $view->with('headerCategories', $categories);
         });
     }
 }

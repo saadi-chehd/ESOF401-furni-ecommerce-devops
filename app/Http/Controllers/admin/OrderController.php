@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -33,9 +34,21 @@ class OrderController extends Controller
         Order $order
     )
     {
-        $order->status = $request->status;
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:New,Accepted,Cancelled,Onshipping,Completed'],
+        ]);
+
+        $previousStatus = $order->status;
+        $order->status = $validated['status'];
 
         $order->save();
+
+        Log::info('admin.order.status_updated', [
+            'order_id' => $order->id,
+            'admin_user_id' => auth()->id(),
+            'from_status' => $previousStatus,
+            'to_status' => $order->status,
+        ]);
 
         return back()
             ->with(

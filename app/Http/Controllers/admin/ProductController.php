@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
@@ -31,8 +32,13 @@ class ProductController extends Controller
             $validatedData['image'] =
                 $request->file('image')->store('products', 'public');
         }
-        $validatedData['user_id'] = 1;
-        Product::create($validatedData);
+        $validatedData['user_id'] = auth()->id();
+        $product = Product::create($validatedData);
+
+        Log::info('admin.product.created', [
+            'product_id' => $product->id,
+            'admin_user_id' => auth()->id(),
+        ]);
 
         return redirect()
             ->route('admin.products.index')

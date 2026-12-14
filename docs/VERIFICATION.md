@@ -1,0 +1,217 @@
+# Verification Evidence — ESOF401 Deployment & Observability
+
+All results recorded in this file were obtained by executing the corresponding commands against the actual codebase and running Docker Compose stack on **2026-12-14**.
+
+---
+
+## 1. Automated Test Suite Results
+
+### 1.1 Baseline Execution (Before Fixes)
+Running `APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= php artisan test` right after installing dependencies revealed **12 failed, 12 warnings, 1 passed (53 assertions)**:
+- `ViteManifestNotFoundException` across Blade/Breeze views (`public/build/manifest.json` absent).
+- `Route [dashboard] not defined` across Breeze authentication tests.
+- `file_get_contents(.../.env)` warnings when `.env` did not exist.
+- `tests/Feature/ExampleTest.php` failed on `:`memory`:` SQLite due to missing `RefreshDatabase`.
+- `composer install` emitted PSR-4 warning: `Class App\Http\Controllers\admin\adminController located in ./app/Http/Controllers/admin/AdminController.php does not comply with psr-4 autoloading standard`.
+
+### 1.2 Final Test Execution (After All Fixes & New Tests)
+Command:
+```bash
+php artisan test
+```
+Environment (`phpunit.xml`): `APP_ENV=testing`, `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `CACHE_STORE=array`, `SESSION_DRIVER=array`, isolated per-process temporary metrics file (`tests/TestCase.php`).
+
+Actual output:
+```text
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Feature\Api\AuthAndAuthorizationTest
+  ✓ unauthenticated requests to orders api return 401
+  ✓ orders api supports http basic authentication and rejects bad password
+  ✓ customer cannot view another customers order
+  ✓ admin routes enforce admin role
+  ✓ user cannot update or remove another users cart item
+
+   PASS  Tests\Feature\Api\OrderApiTest
+  ✓ authenticated user can create order and decrement stock
+  ✓ invalid order requests fail validation with 422
+  ✓ customers list only own orders while admins list all orders
+  ✓ web checkout reuses order service and clears cart
+
+   PASS  Tests\Feature\Api\ProductApiTest
+  ✓ api lists products with pagination and filters
+  ✓ api returns product details
+  ✓ api returns 404 when product does not exist
+  ✓ storefront product listing and detail pages still work
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered
+  ✓ users can authenticate using the login screen
+  ✓ users can not authenticate with invalid password
+  ✓ users can logout
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered
+  ✓ email can be verified
+  ✓ email is not verified with invalid hash
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered
+  ✓ password can be confirmed
+  ✓ password is not confirmed with invalid password
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered
+  ✓ reset password link can be requested
+  ✓ reset password screen can be rendered
+  ✓ password can be reset with valid token
+
+   PASS  Tests\Feature\Auth\PasswordUpdateTest
+  ✓ password can be updated
+  ✓ correct password must be provided to update password
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ registration screen can be rendered
+  ✓ new users can register
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response
+
+   PASS  Tests\Feature\Observability\HealthEndpointTest
+  ✓ health endpoint returns 200 when dependencies are available
+  ✓ health endpoint returns 503 when database is unavailable
+
+   PASS  Tests\Feature\Observability\LoggingTest
+  ✓ order creation logs info without sensitive customer fields
+  ✓ unauthorized api and insufficient stock log warnings
+
+   PASS  Tests\Feature\Observability\MetricsEndpointTest
+  ✓ metrics endpoint exposes prometheus format and bounded labels
+
+   PASS  Tests\Feature\ProfileTest
+  ✓ profile page is displayed
+  ✓ profile information can be updated
+  ✓ email verification status is unchanged when the email address is unchanged
+  ✓ user can delete their account
+  ✓ correct password must be provided to delete account
+
+  Tests:    43 passed (161 assertions)
+  Duration: 2.38s
+```
+
+---
+
+## 2. Docker Compose Stack & Runtime Verification
+
+Command: `docker compose up --build -d` (exited `0`), followed by `docker compose ps` and `docker compose exec -T app id`:
+```text
+NAME               IMAGE                     SERVICE      STATUS                   PORTS
+furni-app          laravelproject-main-app   app          Up 3 minutes (healthy)   0.0.0.0:8080->8080/tcp
+furni-db           mysql:8.4                 db           Up 2 minutes (healthy)   3306/tcp, 33060/tcp
+furni-grafana      grafana/grafana:11.3.0    grafana      Up 2 minutes (healthy)   0.0.0.0:3000->3000/tcp
+furni-prometheus   prom/prometheus:v2.55.1   prometheus   Up 3 minutes (healthy)   0.0.0.0:9090->9090/tcp
+
+Container runtime user: uid=33(www-data) gid=33(www-data) groups=33(www-data)
+Container Laravel env:  env=production debug=false driver=mysql log_stack=daily,stderr
+```
+
+---
+
+## 3. Live HTTP Endpoint & Failure Verification
+
+### 3.1 Successful Responses (`200` / `201`)
+- `GET http://localhost:8080/` -> `200`
+- `GET http://localhost:8080/products` -> `200`
+- `GET http://localhost:8080/health` -> `200`:
+  ```json
+  {"status":"ok","timestamp":"2026-12-14T10:54:17+00:00","checks":{"database":{"status":"up","latency_ms":1.92},"cache":{"status":"up"},"storage":{"status":"up"}}}
+  ```
+- `GET http://localhost:8080/api/products` -> `200` (4 seeded products returned)
+- `GET http://localhost:8080/api/products/1` -> `200` (`Nordic Oak Lounge Chair`, category `Living Room`)
+- `POST http://localhost:8080/api/orders` (authenticated as `customer@furni.com`) -> `201` (order `id: 1`, `total: 249`)
+- `POST http://localhost:8080/api/orders` (authenticated as `admin@furni.com`) -> `201` (order `id: 2`, `total: 288`, 10% discount applied)
+- `GET http://localhost:8080/api/orders` (as customer and as admin) -> `200`
+
+### 3.2 Client Error Responses (`4xx`)
+- `GET http://localhost:8080/api/orders` (unauthenticated) -> `401`
+- `GET http://localhost:8080/api/orders` (invalid Basic password) -> `401`
+- `GET http://localhost:8080/api/orders/2` (customer requesting admin's order) -> `403`
+- `GET http://localhost:8080/api/products/99999` -> `404`
+- `POST http://localhost:8080/api/orders` (quantity `99` exceeding stock `24`) -> `422`:
+  ```json
+  {"message":"Insufficient stock for one or more requested products.","errors":{"items":["Product 1 has only 24 units in stock."]}}
+  ```
+
+### 3.3 Safe `5xx` / `503` Outage & Recovery Test
+1. Stopped MySQL container: `docker compose stop db`
+2. `GET http://localhost:8080/health` -> `503`:
+   ```json
+   {"status":"unhealthy","timestamp":"2026-12-14T10:54:14+00:00","checks":{"database":{"status":"down"},"cache":{"status":"up"},"storage":{"status":"up"}}}
+   ```
+3. `GET http://localhost:8080/api/products` -> `500`
+4. Restarted MySQL container: `docker compose start db`
+5. `GET http://localhost:8080/health` recovered to `200 OK` (`database.status: "up"`, `latency_ms: 1.92`).
+
+---
+
+## 4. Captured Application Logs (`storage/logs/laravel-2026-12-14.log`)
+
+Observed directly inside `furni-app`:
+```text
+[2026-12-14 10:54:01] production.INFO: api.products.listed {"count":4,"page":1,"has_search":false,"has_category_filter":false}
+[2026-12-14 10:54:01] production.INFO: api.products.viewed {"product_id":1}
+[2026-12-14 10:54:02] production.INFO: order.created {"order_id":1,"user_id":2,"item_count":1,"total":249.0,"source":"api"}
+[2026-12-14 10:54:03] production.INFO: api.orders.listed {"user_id":2,"is_admin":false,"count":1}
+[2026-12-14 10:54:03] production.WARNING: api.auth.missing {"method":"GET","path":"api/orders","ip":"172.19.0.1"}
+[2026-12-14 10:54:04] production.WARNING: api.auth.failed {"method":"GET","path":"api/orders","ip":"172.19.0.1"}
+[2026-12-14 10:54:04] production.WARNING: api.orders.forbidden {"user_id":2,"order_id":2}
+[2026-12-14 10:54:04] production.WARNING: api.resource.not_found {"method":"GET","path":"api/products/99999"}
+[2026-12-14 10:54:04] production.WARNING: api.orders.insufficient_stock {"user_id":2,"product_id":1,"requested_quantity":99,"available_stock":24}
+[2026-12-14 10:54:14] production.ERROR: health.check_failed {"failed_checks":["database"]}
+[2026-12-14 10:54:15] production.ERROR: SQLSTATE[HY000] [2002] php_network_getaddresses: getaddrinfo for db failed: Name or service not known (Connection: mysql, Host: db, Port: 3306, Database: furni_db, SQL: select count(*) as aggregate from `products`)
+```
+No passwords, Basic auth credentials, emails, phone numbers, or customer addresses appear in the application log entries.
+
+---
+
+## 5. Prometheus Verification (`http://localhost:9090`)
+
+### 5.1 Active Scrape Targets (`/api/v1/targets`)
+- `laravel-app` | `http://app:8080/metrics` | `health=up` | `lastError=`
+- `prometheus` | `http://localhost:9090/metrics` | `health=up` | `lastError=`
+
+### 5.2 `/metrics` Exposition Highlights
+- `app_up 1`
+- `app_info{app="furni-ecommerce",php_version="8.4.28",laravel_version="13.5.0"} 1`
+- `http_requests_total` tracked `200`, `201`, `401`, `403`, `404`, `422`, `500`, and `503` responses with route template labels (`/`, `/products`, `/api/products`, `/api/products/{product}`, `/api/orders`, `/api/orders/{order}`, `/health`).
+- `http_request_errors_total` recorded `401`, `403`, `404`, `422` (`client_error`) and `500`, `503` (`server_error`).
+- `app_orders_created_total 2`
+- `app_order_failures_total{reason="insufficient_stock"} 1`
+
+### 5.3 Live PromQL API Query Results (`/api/v1/query`)
+- `sum(http_requests_total)` -> `45` (subsequently rose to `64` during follow-up traffic)
+- `sum(rate(http_requests_total[1m]))` -> `0.2599792016638669` req/s
+- `sum(http_request_errors_total)` -> `8`
+- `histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))` -> `0.04629948900817892` s (~46.3 ms)
+- `app_orders_created_total` -> `2`
+
+---
+
+## 6. Grafana Verification (`http://localhost:3000`)
+
+- `/api/health`: `{"database": "ok", "version": "11.3.0"}`
+- `/api/datasources`: `uid=prometheus`, `name=Prometheus`, `type=prometheus`, `url=http://prometheus:9090`
+- `/api/search`: `uid=esof401-furni-observability`, `title=ESOF401 — Furni E-Commerce Observability`
+- `/api/ds/query` (range query across `now-15m`..`now` for the 4 core dashboard expressions):
+  - **Total (`sum(http_requests_total)`):** `status=200`, `points=3`, `sample=[62, 63, 64]`
+  - **Rate (`sum(rate(http_requests_total[1m]))`):** `status=200`, `points=2`, `sample=[0.0364, 0.0531]` req/s
+  - **ErrPct (`100 * ...`):** `status=200`, `points=2`, `sample=[0, 0]` (after traffic burst; `8` total errors recorded earlier)
+  - **P95 (`histogram_quantile(0.95, ...)`):** `status=200`, `points=2`, `sample=[0.04875, 0.0475]` s (~47.5–48.8 ms)
+
+---
+
+## 7. CI/CD Status
+
+- `.github/workflows/ci.yml` validated with Ruby YAML parser (`OK YAML: .github/workflows/ci.yml`).
+- Remote GitHub Actions cloud execution has **not** run yet because this workspace is a local downloaded archive (`git status` reports no `.git` repository or remote). Pushing to GitHub `main` will trigger the workflow automatically.

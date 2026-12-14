@@ -33,7 +33,7 @@ class CategoryController extends Controller
     {
         $validatedData = $request->validate([
             'parent_id' => 'nullable|exists:categories,id',
-            'title' => 'nullable|string|max:255',
+            'title' => 'required|string|max:255',
             'keywords' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -86,7 +86,7 @@ class CategoryController extends Controller
     {
         $validatedData = $request->validate([
             'parent_id' => 'nullable|exists:categories,id',
-            'title' => 'nullable|string|max:255',
+            'title' => 'required|string|max:255',
             'keywords' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:255',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',

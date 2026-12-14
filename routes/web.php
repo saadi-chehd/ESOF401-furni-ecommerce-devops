@@ -13,6 +13,14 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('front.home');
+
+Route::get('/dashboard', function () {
+    if (auth()->user()?->hasRole('admin')) {
+        return redirect()->route('admin.index');
+    }
+
+    return redirect()->route('front.home');
+})->middleware(['auth', 'verified'])->name('dashboard');
 Route::get('/products', [FrontProductController::class, 'index'])
     ->name('front.products.index');
 

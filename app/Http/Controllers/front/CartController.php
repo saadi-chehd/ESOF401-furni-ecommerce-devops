@@ -6,6 +6,7 @@ use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class CartController extends Controller
 {
@@ -20,6 +21,11 @@ class CartController extends Controller
 
     public function add(Request $request, $productId)
     {
+        $validated = $request->validate([
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $quantity = (int) ($validated['quantity'] ?? 1);
         $product = Product::findOrFail($productId);
 
         $cart = Cart::where('user_id', Auth::id())
@@ -27,25 +33,35 @@ class CartController extends Controller
             ->first();
 
         if ($cart) {
-
-            $cart->quantity += $request->quantity ?? 1;
+            $cart->quantity += $quantity;
             $cart->save();
-
         } else {
-
             Cart::create([
                 'user_id' => Auth::id(),
                 'product_id' => $productId,
-                'quantity' => $request->quantity ?? 1,
-                'price' => $product->price
+                'quantity' => $quantity,
+                'price' => $product->price,
             ]);
         }
 
         return redirect()->route('cart.index');
     }
+
     public function update(Request $request, Cart $cart)
     {
-        $cart->quantity = $request->quantity;
+        if ($cart->user_id !== Auth::id()) {
+            Log::warning('cart.unauthorized_update', [
+                'user_id' => Auth::id(),
+                'cart_id' => $cart->id,
+            ]);
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $cart->quantity = (int) $validated['quantity'];
         $cart->save();
 
         return back();
@@ -53,7 +69,17 @@ class CartController extends Controller
 
     public function remove($id)
     {
-        Cart::findOrFail($id)->delete();
+        $cart = Cart::findOrFail($id);
+
+        if ($cart->user_id !== Auth::id()) {
+            Log::warning('cart.unauthorized_remove', [
+                'user_id' => Auth::id(),
+                'cart_id' => $cart->id,
+            ]);
+            abort(403);
+        }
+
+        $cart->delete();
 
         return back();
     }

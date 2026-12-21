@@ -5,7 +5,7 @@
 **Student ID:** 20232022840  
 **Department:** Software Engineering  
 **Project Title:** From Code to Production — Package, Deploy and Observe a Laravel 13 Application  
-**Repository:** https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops (branch `design/furni-storefront-redesign`, built atop `main` commit `3094019`)  
+**Repository:** https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops (default branch `main`, merge commit `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`)
 **Date:** December 21, 2026  
 
 ---
@@ -16,7 +16,7 @@ Modern software engineering extends well beyond feature implementation. Producti
 
 Prior to modification, a repository audit identified eleven technical, security, and deployment defects—including a PSR-4 class naming mismatch in `AdminController`, an undefined `dashboard` route referenced by Breeze controllers, an unguarded database query inside a global view composer, an Insecure Direct Object Reference (IDOR) vulnerability in shopping cart updates, unvalidated checkout inputs, and a failing baseline test suite (`12 failed, 12 warnings, 1 passed`). A subsequent end-to-end compliance audit also resolved admin user update validation, administrator self-deletion protection, cumulative cart stock enforcement, live discounted checkout price consistency, admin table responsiveness, structured JSON log formatting (`Monolog\Formatter\JsonFormatter`), and student identity visibility directly inside Grafana.
 
-Shared business services (`ProductService` and `OrderService`) back **four primary REST API operations** under `/api/products` and `/api/orders` plus **one supporting authorization/detail route** (`GET /api/orders/{order}`), alongside unauthenticated `/health` and `/metrics` endpoints. The storefront was redesigned with a cohesive Scandinavian layout serving **24 idempotently seeded products across 7 categories** with search, category/sale filters, sorting, pagination, and a validated newsletter form (`POST /newsletter`). Packaged in a multi-stage, non-root (`www-data`) PHP 8.4 + Apache Docker image and orchestrated alongside MySQL 8.4, Prometheus `v2.55.1`, and Grafana `11.3.0`, the system passed **56 automated tests (346 assertions, 0 warnings)**, a clean `--no-cache` Docker image build (`136.8s`), database persistence checks across restarts, live Prometheus scraping (`UP`), structured JSON log verification, and live queries across all 8 Grafana panels (`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`). Remote GitHub Actions CI passed on `main` (`3094019`, Run `#1` / `49285243359`) and PR `#1` (`49308228579`); re-running CI on the latest local branch changes remains pending commit/merge.
+Shared business services (`ProductService` and `OrderService`) back **four primary REST API operations** under `/api/products` and `/api/orders` plus **one supporting authorization/detail route** (`GET /api/orders/{order}`), alongside unauthenticated `/health` and `/metrics` endpoints. The storefront was redesigned with a cohesive Scandinavian layout serving **24 idempotently seeded products across 7 categories** with search, category/sale filters, sorting, pagination, and a validated newsletter form (`POST /newsletter`). Packaged in a multi-stage, non-root (`www-data`) PHP 8.4 + Apache Docker image and orchestrated alongside MySQL 8.4, Prometheus `v2.55.1`, and Grafana `11.3.0`, the system passed **56 automated tests (346 assertions, 0 warnings)**, a clean `--no-cache` Docker image build (`136.8s`), database persistence checks across restarts, live Prometheus scraping (`UP`), structured JSON log verification, and live queries across all 8 Grafana panels (`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`). All final changes were merged into `main` via PR `#1` (`4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`), and post-merge GitHub Actions CI Run `50804749100` succeeded across both `Laravel Test Suite` (`56 passed, 346 assertions`) and `Docker Image Build`.
 
 ---
 
@@ -41,7 +41,7 @@ Shared business services (`ProductService` and `OrderService`) back **four prima
 ### List of Figures
 - **Figure 1:** Redesigned Furni Scandinavian storefront homepage (`http://localhost:8080/`).
 - **Figure 2:** Docker Compose stack status (`docker compose ps`) showing four healthy containers.
-- **Figure 3:** GitHub Actions CI workflow Run `#1` passing `Laravel Test Suite` and `Docker Image Build`.
+- **Figure 3:** Post-merge GitHub Actions CI Run `50804749100` on `main` (`4ef3c36`) passing `Laravel Test Suite` and `Docker Image Build`.
 - **Figure 4:** Live `/health` JSON response reporting healthy database, cache, and storage checks.
 - **Figure 5:** Verbatim structured JSON application logs (`INFO` and `WARNING`) from the live container.
 - **Figure 6:** Live `/metrics` Prometheus exposition output (`php_version="8.4.29"`) with bounded route labels.
@@ -84,7 +84,7 @@ The application uses **Laravel 13** (`laravel/framework: ^13.0`), **PHP 8.4** (`
 - **`OrderItem`:** Line-item snapshots preserving `product_title`, unit `price`, `quantity`, and line `total`.
 
 ### 2.2 Storefront Redesign & Seeded Catalogue
-On branch `design/furni-storefront-redesign`, the legacy Untree Bootstrap/Tiny Slider storefront was replaced with a lightweight Scandinavian design system (`public/assets/css/furni.css`, `public/assets/js/furni.js`) featuring `Baskervville` display typography and `Jost` sans-serif UI text. The database seeder (`CatalogSeeder.php`) runs idempotently via `updateOrCreate` to populate **24 unique active products across 7 categories** (`Living Room` 5, `Dining Room` 4, `Bedroom` 3, `Tables` 3, `Lighting` 3, `Storage` 3, `Decor` 3) with local images under `public/images/editorial/` and `public/images/catalog/`. Key storefront capabilities include the asymmetric living-room hero (replacing the old carousel), category filtering, full-text search, `On Sale` filtering, sorting (`Featured`, `Newest`, `Price: Low/High`), pagination, sticky product galleries with related items, live shopping-bag count badge, and validated newsletter subscription (`POST /newsletter`).
+The legacy Untree Bootstrap/Tiny Slider storefront was replaced (now merged into `main` at `4ef3c36`) with a lightweight Scandinavian design system (`public/assets/css/furni.css`, `public/assets/js/furni.js`) featuring `Baskervville` display typography and `Jost` sans-serif UI text. The database seeder (`CatalogSeeder.php`) runs idempotently via `updateOrCreate` to populate **24 unique active products across 7 categories** (`Living Room` 5, `Dining Room` 4, `Bedroom` 3, `Tables` 3, `Lighting` 3, `Storage` 3, `Decor` 3) with local images under `public/images/editorial/` and `public/images/catalog/`. Key storefront capabilities include the asymmetric living-room hero (replacing the old carousel), category filtering, full-text search, `On Sale` filtering, sorting (`Featured`, `Newest`, `Price: Low/High`), pagination, sticky product galleries with related items, live shopping-bag count badge, and validated newsletter subscription (`POST /newsletter`).
 
 ![Redesigned Furni Scandinavian Storefront Homepage](screenshots/v2/storefront-homepage-v2.png)  
 *Figure 1: Live redesigned Furni homepage (`http://localhost:8080/`) showing the editorial hero, navigation with search/bag controls, and trust notes replacing the legacy hero slider.*
@@ -141,7 +141,7 @@ Following the assignment's selection rule (**3 tools from 3 different phases**, 
 | Phase 3 — Monitoring (Tool 3) | Prometheus `v2.55.1` + Grafana `11.3.0` | Lightweight pull-based scraping over `furni-net` with PromQL histograms (`p95`/`p50`), paired with declaratively provisioned Grafana dashboards (preferred over raw Prometheus UI alone). |
 | Storage & Testing | MySQL `8.4` / SQLite `:memory:` | ACID row-locked transactions for live order stock integrity; fast isolated in-memory runs in PHPUnit and CI. |
 
-No optional fourth-phase centralized log server (Loki/ELK/Graylog) or distributed tracing server (Jaeger) was deployed; structured JSON logs are emitted directly by Monolog to rotating daily files and container `stderr`.
+No optional fourth-phase centralized log server (Loki/ELK/Graylog) or distributed tracing server (Jaeger) was deployed; structured JSON logs are written reliably by Monolog (`JsonFormatter`) to rotating daily files at `storage/logs/laravel-YYYY-MM-DD.log` inside `furni-app` (persisted on `app_logs`), inspected with `docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'` (under Apache `mod_php`, `php://stderr` does not reliably forward Monolog JSON records to `docker compose logs -f app`).
 
 ---
 
@@ -170,8 +170,8 @@ A clean **`docker build --no-cache`** succeeded (`30/30` steps in `136.8s`, fina
 1. **`test` (`Laravel Test Suite`):** Checks out code (`actions/checkout@v4`), provisions PHP `8.4` (`shivammathur/setup-php@v2`), restores Composer cache (`actions/cache@v4`), installs dependencies, configures `.env`, and executes `php artisan test --compact` against SQLite `:memory:`.
 2. **`docker-build` (`needs: test`):** Runs only after tests pass, builds the multi-stage `Dockerfile` via Buildx (`docker/build-push-action@v6`, `push: false`, `type=gha` cache). No automatic production deployment is configured.
 
-![GitHub Actions CI Workflow Execution](screenshots/09-github-actions.png)  
-*Figure 3: GitHub Actions CI Run `#1` (`49285243359`) on `main` commit `3094019` (captured under the prior repository slug prior to renaming to `saadi-chehd/ESOF401-furni-ecommerce-devops`), passing `Laravel Test Suite` (`19s`) and `Docker Image Build` (`3m 09s`). PR `#1` (`49308228579`) also passed on `esof401-deployment-observability`; CI on `design/furni-storefront-redesign` remains pending commit/merge.*
+![Post-Merge GitHub Actions CI Run 50804749100](screenshots/v2/github-actions-v2.png)
+*Figure 3: Post-merge GitHub Actions CI Run `50804749100` on `saadi-chehd/ESOF401-furni-ecommerce-devops` (`main`, merge commit `4ef3c36`), confirming both `Laravel Test Suite` (`18s`, `56 passed / 346 assertions`) and `Docker Image Build` (`3m 10s`) completed with `SUCCESS`.*
 
 ---
 
@@ -184,7 +184,7 @@ A clean **`docker build --no-cache`** succeeded (`30/30` steps in `136.8s`, fina
 *Figure 4: Browser inspection of `http://localhost:8080/health` returning `"status":"ok"` with active `database`, `cache`, and `storage` checks.*
 
 ### 7.2 Structured JSON Logging (`Monolog\Formatter\JsonFormatter`)
-In `config/logging.php`, `single`, `daily`, and `stderr` (default) now use `Monolog\Formatter\JsonFormatter`. Docker sets `LOG_CHANNEL=stack` and `LOG_STACK=daily,stderr`, producing single-line parseable JSON records containing `message`, `context`, `level`, `level_name`, `channel`, `datetime`, and `extra`:
+In `config/logging.php`, `single`, `daily`, and `stderr` (default) use `Monolog\Formatter\JsonFormatter`. Docker sets `LOG_CHANNEL=stack` and `LOG_STACK=daily,stderr`; single-line parseable JSON application records are reliably written to `storage/logs/laravel-YYYY-MM-DD.log` inside `furni-app` (persisted on `app_logs`) and inspected with `docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'`. Under Apache `mod_php`, `php://stderr` does not reliably forward Monolog JSON records to `docker compose logs -f app` (which shows Apache HTTP access logs and container startup messages). Each JSON record contains `message`, `context`, `level`, `level_name`, `channel`, `datetime`, and `extra`:
 - **`INFO`:** `api.products.listed`, `api.products.viewed`, `api.orders.listed`, `api.orders.viewed`, `order.created`, `auth.login.succeeded`, `auth.logout.succeeded`, `admin.product.created`, `admin.user.updated`, `admin.user.deleted`, `admin.order.status_updated`, `newsletter.subscribed` (domain only, no email).
 - **`WARNING`:** `api.auth.missing`, `api.auth.failed`, `api.orders.forbidden`, `api.orders.validation_failed`, `api.orders.insufficient_stock`, `api.resource.not_found`, `auth.login.failed`, `auth.unauthorized_role_access`, `admin.user.self_delete_blocked`, `cart.insufficient_stock`, `cart.unauthorized_update`, `cart.unauthorized_remove`.
 - **`ERROR`:** `health.check_failed`, `api.orders.failed`, `web.order.failed` (caught once without duplicate traces).
@@ -267,7 +267,7 @@ All implementation, security, containerization, and observability checks were ve
 - **Live Storefront & API:** Browser verification at `1440x900` and `390x844` confirmed `0` console errors, `0` broken images, and `0` horizontal overflow across Homepage, Catalogue, Product Details, Login/Register, Cart/Checkout, and `/admin/products`.
 - **Structured JSON Logs:** Live requests wrote valid single-line JSON records (`json.loads` verified) for `INFO` and `WARNING` events without exposing credentials or customer contact details (Figure 5).
 - **Prometheus & Grafana:** Both scrape targets `UP` (Figure 7). Live Grafana API `/api/ds/query` returned HTTP `200` with live series for **all 8 panels** (11 queries total). Counter `sum(http_requests_total)` progressed beyond `6,627` (`7 K` in Figure 8), `app_orders_created_total` matched MySQL (`3`), and `p95` latency measured `47.5ms` (`p50`: `8.3ms`) under steady traffic.
-- **Remote CI Status (Honest Distinction):** GitHub Actions passed on `main` (`3094019`, Run `#1` / `49285243359`) and PR `#1` (`49308228579`). Changes on local branch `design/furni-storefront-redesign` have not yet been committed, pushed, or merged to `main`.
+- **Remote CI Status:** PR `#1` (`0cb5edf`) passed GitHub Actions Run `50803488273` and was merged into `main` at commit `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`. The post-merge `main` push triggered Run `50804749100`, passing both `Laravel Test Suite` (`56 passed, 346 assertions` in `2.09s`) and `Docker Image Build` (`3m 10s`). Local and remote `main` are synchronized.
 
 ![Live Products API JSON Response](screenshots/v2/api-products-v2.png)  
 *Figure 10: Live response from `http://localhost:8080/api/products?per_page=2` confirming embedded category metadata and `"meta":{"current_page":1,"per_page":2,"total":24,"last_page":12}`.*
@@ -278,9 +278,10 @@ git clone https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops.git
 cd ESOF401-furni-ecommerce-devops
 docker compose up --build -d
 docker compose ps
+docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'
 php artisan test
 ```
-Local URLs: Storefront `http://localhost:8080` · Health `http://localhost:8080/health` · Metrics `http://localhost:8080/metrics` · Prometheus `http://localhost:9090` · Grafana `http://localhost:3000` (`admin` / `admin123`).
+Local URLs: Storefront `http://localhost:8080` · Health `http://localhost:8080/health` · Metrics `http://localhost:8080/metrics` · Prometheus `http://localhost:9090` · Grafana: `http://localhost:3000` (use the credentials configured in your local environment).
 
 ---
 
@@ -296,7 +297,7 @@ Local URLs: Storefront `http://localhost:8080` · Health `http://localhost:8080/
 
 ## 13. Conclusion
 
-The Furni Laravel 13 e-commerce application satisfies the ESOF401 Deploy and Observe objectives across packaging (Docker & Compose), continuous integration (GitHub Actions), and monitoring (Prometheus & Grafana), while delivering a cohesive 24-product storefront, 4 primary + 1 supporting REST API routes, `/health` readiness probes, bounded-cardinality `/metrics`, genuine structured JSON logs, and **56 passing automated tests (346 assertions)**. Grafana visibly displays `Chehd Lina Saadi — 20232022840` across all 8 live panels. Before final submission on GitHub, the remaining step is to commit, merge `design/furni-storefront-redesign` into `main`, and verify the post-merge GitHub Actions run.
+The Furni Laravel 13 e-commerce application satisfies the ESOF401 Deploy and Observe objectives across packaging (Docker & Compose), continuous integration (GitHub Actions), and monitoring (Prometheus & Grafana), while delivering a cohesive 24-product storefront, 4 primary + 1 supporting REST API routes, `/health` readiness probes, bounded-cardinality `/metrics`, genuine structured JSON logs, and **56 passing automated tests (346 assertions)**. Grafana visibly displays `Chehd Lina Saadi — 20232022840` across all 8 live panels. All final application code, tests, Docker and monitoring configurations, and documentation are merged into the public `main` branch (`4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`), verified end-to-end by post-merge GitHub Actions CI Run `50804749100` (`Laravel Test Suite` and `Docker Image Build` passing).
 
 ### 13.1 AI Assistance Disclosure
 In accordance with Section 7 of the assignment guidelines, AI coding and documentation assistants were used to help audit the Laravel codebase, troubleshoot Docker Compose configuration and PHP extensions, implement storefront UI views, draft automated tests, and organize technical documentation. All source code, Docker and CI/CD configurations, Prometheus/Grafana provisioning files, automated tests, live container verification checks, and screenshots were executed, inspected, and verified against the running system.

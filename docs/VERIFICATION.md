@@ -174,7 +174,7 @@ Container Laravel env:  env=production debug=false driver=mysql log_stack=daily,
 
 ## 4. Captured Structured JSON Application Logs (`storage/logs/laravel-2026-12-21.log`)
 
-Observed directly inside `furni-app` after configuring `Monolog\Formatter\JsonFormatter` on `single`, `daily`, and `stderr`:
+Observed directly inside `furni-app` after configuring `Monolog\Formatter\JsonFormatter` on `single`, `daily`, and `stderr`. Structured JSON application logs are reliably written to `storage/logs/laravel-YYYY-MM-DD.log` (persisted on `app_logs`) and inspected with `docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'` (under Apache `mod_php`, `php://stderr` does not reliably forward Monolog JSON records to `docker compose logs -f app`):
 ```json
 {"message":"api.auth.failed","context":{"method":"GET","path":"api/orders","ip":"172.19.0.1"},"level":300,"level_name":"WARNING","channel":"production","datetime":"2026-12-21T12:23:50.857125+00:00","extra":{}}
 {"message":"api.orders.validation_failed","context":{"user_id":2,"failed_fields":["name","email","address","items"]},"level":300,"level_name":"WARNING","channel":"production","datetime":"2026-12-21T12:23:51.284136+00:00","extra":{}}
@@ -224,7 +224,7 @@ Earlier outage verification on `2026-12-14` also captured `ERROR` entries (`heal
 
 ## 7. CI/CD Status
 
-- Repository: `https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops` (public)
+- Repository: `https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops` (public, default branch `main`)
 - `.github/workflows/ci.yml` runs `Laravel Test Suite` (PHP 8.4, SQLite `:memory:`) followed by `Docker Image Build` (`needs: test`, `push: false`).
-- Baseline passing runs: `49285243359` (`push` on `main`, commit `3094019`) and `49308228579` (`pull_request` on `esof401-deployment-observability` / PR #1, commit `7bebe93`).
-- Pushing the final post-redesign and post-audit commit to `esof401-deployment-observability` triggers a fresh CI run on PR #1 verifying all 56 tests and the Docker image build.
+- PR `#1` (`esof401-deployment-observability`, commit `0cb5edf`) passed Run `50803488273` (`SUCCESS`) and was merged into `main` at commit `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`.
+- Post-merge `main` push Run `50804749100` (`https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops/actions/runs/50804749100`) passed both `Laravel Test Suite` (`56 passed, 346 assertions` in `2.09s`) and `Docker Image Build` (`3m 10s`). Local and remote `main` are synchronized.

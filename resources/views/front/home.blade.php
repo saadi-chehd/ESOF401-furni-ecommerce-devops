@@ -1,345 +1,264 @@
-
 @extends('layouts.home')
-@section('title', $title)
-@section('slider')
-    @include('front.slider')
-@endsection
+
+@section('title', $title ?? 'Furni — Modern Scandinavian Furniture & Objects')
+@section('description', $message ?? 'Quiet forms, enduring natural materials, and Scandinavian furniture crafted to live with.')
+
 @section('content')
-    <div class="hero">
-        <div class="container">
-            <div class="row justify-content-between">
-                <div class="col-lg-5">
-                    <div class="intro-excerpt">
-                        <h1>Modern Interior <span clsas="d-block">Design Studio</span></h1>
-                        <p class="mb-4">Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate velit imperdiet dolor tempor tristique.</p>
-                        <p><a href="" class="btn btn-secondary me-2">Shop Now</a><a href="#" class="btn btn-white-outline">Explore</a></p>
+    {{-- 1. Hero Section --}}
+    <section class="f-hero">
+        <div class="f-container">
+            <div class="f-hero__grid">
+                <div class="f-hero__copy">
+                    <h1 class="f-hero__title">
+                        Quiet forms for <em>calm, lasting</em> interiors.
+                    </h1>
+                    <p class="f-hero__desc">
+                        Architectural Scandinavian furniture shaped from solid European oak, American walnut, Roman travertine, and undyed natural linen. Built to age with warmth rather than replace.
+                    </p>
+                    <div class="f-hero__actions">
+                        <a href="{{ route('front.products.index') }}" class="f-btn f-btn--primary">
+                            Shop Collection
+                        </a>
+                        <a href="#categories" class="f-btn f-btn--outline">
+                            Explore Rooms
+                        </a>
+                    </div>
+                    <div class="f-hero__notes">
+                        <div>
+                            <div class="f-hero__note-title">FSC Timber</div>
+                            <div class="f-hero__note-text">European white oak, ash &amp; solid walnut</div>
+                        </div>
+                        <div>
+                            <div class="f-hero__note-title">30-Day Trial</div>
+                            <div class="f-hero__note-text">Experience each piece in your own light</div>
+                        </div>
+                        <div>
+                            <div class="f-hero__note-title">10-Year Frame</div>
+                            <div class="f-hero__note-text">Traditional joinery built for generations</div>
+                        </div>
                     </div>
                 </div>
-                <div class="col-lg-7">
-                    <div class="hero-img-wrap">
-                        <img src="{{asset('assets')}}/images/couch.png" class="img-fluid">
+
+                <div class="f-hero__media">
+                    <img src="{{ asset('images/editorial/hero-living-room.jpg') }}"
+                         alt="Sunlit Scandinavian living room featuring a warm ivory bouclé sofa and Roman travertine coffee table"
+                         class="f-hero__img"
+                         fetchpriority="high">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. Featured Categories --}}
+    <section class="f-section f-section--surface" id="categories">
+        <div class="f-container">
+            <div class="f-section-head">
+                <div>
+                    <h2 class="f-section-head__title">Shop by Room &amp; Category</h2>
+                    <p class="f-section-head__sub">
+                        Seven cohesive categories proportioned to work effortlessly together across quiet modern homes.
+                    </p>
+                </div>
+                <a href="{{ route('front.products.index') }}" class="f-link-arrow">
+                    View Full Catalogue
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+
+            <div class="f-cat-grid">
+                @foreach($categories->take(7) as $cat)
+                    <a class="f-cat-card" href="{{ route('front.category', $cat->id) }}">
+                        <div class="f-cat-card__media">
+                            <img src="{{ $cat->image_url }}"
+                                 alt="{{ $cat->title }}"
+                                 class="f-cat-card__img"
+                                 loading="lazy">
+                        </div>
+                        <div class="f-cat-card__meta">
+                            <span class="f-cat-card__title">{{ $cat->title }}</span>
+                            <span class="f-cat-card__count">{{ $cat->products_count ?? $cat->products()->count() }} pieces</span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 3. Best-Selling Products --}}
+    <section class="f-section">
+        <div class="f-container">
+            <div class="f-section-head">
+                <div>
+                    <h2 class="f-section-head__title">Signature Best Sellers</h2>
+                    <p class="f-section-head__sub">
+                        The foundational seating and dining silhouettes most frequently chosen for homes and architectural studios.
+                    </p>
+                </div>
+                <a href="{{ route('front.products.index') }}" class="f-link-arrow">
+                    Shop All Furniture
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+
+            <div class="f-product-grid">
+                @foreach($bestSellers as $product)
+                    @include('front.partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 4. Promotional Editorial Banner --}}
+    <section class="f-banner" aria-label="Seasonal dining and living offer">
+        <div class="f-banner__content">
+            <h2 class="f-banner__title">The Autumn Edit &mdash; Up to 20% Off Selected Pieces</h2>
+            <p class="f-banner__desc">
+                Warm walnut dining tables, hand-knotted undyed wool rugs, and diffused rice paper lighting gathered for shorter days and slower evenings around the table.
+            </p>
+            <div class="f-banner__actions">
+                <a href="{{ route('front.products.index', ['sale' => 1]) }}" class="f-btn f-btn--light">
+                    Shop Seasonal Offers
+                </a>
+                <a href="{{ route('front.products.index') }}" class="f-btn f-btn--light-outline">
+                    Browse Catalogue
+                </a>
+            </div>
+        </div>
+        <div class="f-banner__media">
+            <img src="{{ asset('images/editorial/promo-autumn-collection.jpg') }}"
+                 alt="Moody Nordic dining room with solid American walnut dining table and linen pendant lamp"
+                 class="f-banner__img"
+                 loading="lazy">
+        </div>
+    </section>
+
+    {{-- 5. New Arrivals --}}
+    <section class="f-section f-section--surface">
+        <div class="f-container">
+            <div class="f-section-head">
+                <div>
+                    <h2 class="f-section-head__title">New Arrivals</h2>
+                    <p class="f-section-head__sub">
+                        Recently introduced storage, natural textiles, and sculpted objects from our latest workshop release.
+                    </p>
+                </div>
+                <a href="{{ route('front.products.index', ['sort' => 'newest']) }}" class="f-link-arrow">
+                    Explore Newest
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+
+            <div class="f-product-grid">
+                @foreach($newArrivals as $product)
+                    @include('front.partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 6. Curated Furniture Collection --}}
+    <section class="f-section f-section--linen" id="collections">
+        <div class="f-container">
+            <div class="f-split">
+                <div class="f-split__sticky">
+                    <div class="f-split__media">
+                        <img src="{{ asset('images/editorial/curated-sanctuary.jpg') }}"
+                             alt="Serene Nordic bedroom interior with solid oak platform bed and rice paper lantern"
+                             class="f-split__img"
+                             loading="lazy">
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="f-split__title">The Quiet Sanctuary Edit</h2>
+                    <p class="f-split__desc">
+                        A room feels restful when every surface shares the same quiet temperature. Pair oiled pale timber with translucent stone lighting, slatted storage, and tactile ceramic vessels that absorb rather than bounce the afternoon light.
+                    </p>
+
+                    <div class="f-product-grid f-product-grid--2" style="margin-top: 2.25rem;">
+                        @foreach($curatedCollection as $product)
+                            @include('front.partials.product-card', ['product' => $product])
+                        @endforeach
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    <!-- End Hero Section -->
+    </section>
 
-    <!-- Start Product Section -->
-    <div class="product-section">
-        <div class="container">
+    {{-- 7. Brand Story --}}
+    <section class="f-section f-section--surface" id="story">
+        <div class="f-container">
+            <div class="f-split f-split--center">
+                <div>
+                    <h2 class="f-split__title">Made Slowly, Built to Stay</h2>
+                    <p class="f-split__desc">
+                        Furni began with a straightforward conviction: everyday furniture should earn its floor space for decades. We collaborate with small timber and textile workshops to strip away excess ornament, letting honest wood grain, tactile weave, and balanced proportion define the room.
+                    </p>
 
-            <div class="row mb-5">
+                    <div class="f-pillars">
+                        <div>
+                            <div class="f-pillar__title">Honest Solid Materials</div>
+                            <p class="f-pillar__desc">Quarter-sawn white oak, kiln-dried walnut, unfilled Roman travertine, and heavyweight Belgian flax linen.</p>
+                        </div>
+                        <div>
+                            <div class="f-pillar__title">Repairable Joinery</div>
+                            <p class="f-pillar__desc">Traditional mortise-and-tenon assembly and removable slipcovers ensure pieces can be refinished rather than discarded.</p>
+                        </div>
+                        <div>
+                            <div class="f-pillar__title">Zero-VOC Finishes</div>
+                            <p class="f-pillar__desc">Every surface is sealed with plant-based hardwax oil that protects against daily wear while preserving raw matte texture.</p>
+                        </div>
+                    </div>
 
-                <div class="col-lg-6">
-                    <h2 class="section-title">
-                        Featured Products
-                    </h2>
+                    <div style="margin-top: 2rem;">
+                        <a href="{{ route('front.products.index') }}" class="f-btn f-btn--outline">Explore the Workshop Collection</a>
+                    </div>
+                </div>
 
-                    <p>
-                        Discover some of our most popular furniture pieces
-                        carefully selected for comfort, style, and quality.
+                <div class="f-split__media">
+                    <img src="{{ asset('images/editorial/story-craftsmanship.jpg') }}"
+                         alt="Close-up of solid European white oak mortise-and-tenon joinery and woven oatmeal linen on a sunlit workbench"
+                         class="f-split__img"
+                         loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 8. Newsletter Subscription --}}
+    <section class="f-section f-section--linen" id="newsletter">
+        <div class="f-container">
+            <div class="f-newsletter">
+                <div>
+                    <h2 class="f-newsletter__title">Notes From the Studio</h2>
+                    <p class="f-newsletter__desc">
+                        Receive occasional dispatches when new furniture editions leave the workshop, plus seasonal archive releases and interior care notes.
                     </p>
                 </div>
 
-                <div class="col-lg-6 text-lg-end">
-                    <a href="{{route('front.products.index')}}"
-                       class="btn btn-secondary">
-                        Explore All Products
-                    </a>
-                </div>
-
-            </div>
-
-            <div class="row">
-
-                @foreach($deals->take(4) as $product)
-
-                    <div class="col-12 col-md-6 col-lg-3 mb-5">
-
-                        <a class="product-item"
-                           href="{{route('front.product.show', $product->id)}}">
-
-                            <img
-                                src="{{ asset('storage/'.$product->image) }}"
-                                class="img-fluid product-thumbnail"
-                                style="
-                            height:250px;
-                            width:100%;
-                            object-fit:cover;
-                        "
-                            >
-
-                            <h3 class="product-title">
-                                {{ $product->title }}
-                            </h3>
-
-                            <strong class="product-price">
-                                ${{ $product->price }}
-                            </strong>
-
-                        </a>
-
-                    </div>
-
-                @endforeach
-
-            </div>
-
-        </div>
-
-
-    </div>
-
-    <!-- End Product Section -->
-
-    <!-- Start Why Choose Us Section -->
-    <div class="why-choose-section">
-        <div class="container">
-            <div class="row justify-content-between">
-                <div class="col-lg-6">
-                    <h2 class="section-title">Why Choose Us</h2>
-                    <p>Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate velit imperdiet dolor tempor tristique.</p>
-
-                    <div class="row my-5">
-                        <div class="col-6 col-md-6">
-                            <div class="feature">
-                                <div class="icon">
-                                    <img src="{{asset('assets')}}/images/truck.svg" alt="Image" class="imf-fluid">
-                                </div>
-                                <h3>Fast &amp; Free Shipping</h3>
-                                <p>Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate.</p>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-6">
-                            <div class="feature">
-                                <div class="icon">
-                                    <img src="{{asset('assets')}}/images/bag.svg" alt="Image" class="imf-fluid">
-                                </div>
-                                <h3>Easy to Shop</h3>
-                                <p>Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate.</p>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-6">
-                            <div class="feature">
-                                <div class="icon">
-                                    <img src="{{asset('assets')}}/images/support.svg" alt="Image" class="imf-fluid">
-                                </div>
-                                <h3>24/7 Support</h3>
-                                <p>Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate.</p>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-6">
-                            <div class="feature">
-                                <div class="icon">
-                                    <img src="{{asset('assets')}}/images/return.svg" alt="Image" class="imf-fluid">
-                                </div>
-                                <h3>Hassle Free Returns</h3>
-                                <p>Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate.</p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="col-lg-5">
-                    <div class="img-wrap">
-                        <img src="{{asset('assets')}}/images/why-choose-us-img.jpg" alt="Image" class="img-fluid">
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <!-- End Why Choose Us Section -->
-
-    <!-- Start We Help Section -->
-    <div class="we-help-section">
-        <div class="container">
-            <div class="row justify-content-between">
-                <div class="col-lg-7 mb-5 mb-lg-0">
-                    <div class="imgs-grid">
-                        <div class="grid grid-1"><img src="{{asset('assets')}}/images/img-grid-1.jpg" alt="Untree.co"></div>
-                        <div class="grid grid-2"><img src="{{asset('assets')}}/images/img-grid-2.jpg" alt="Untree.co"></div>
-                        <div class="grid grid-3"><img src="{{asset('assets')}}/images/img-grid-3.jpg" alt="Untree.co"></div>
-                    </div>
-                </div>
-                <div class="col-lg-5 ps-lg-5">
-                    <h2 class="section-title mb-4">We Help You Make Modern Interior Design</h2>
-                    <p>Donec facilisis quam ut purus rutrum lobortis. Donec vitae odio quis nisl dapibus malesuada. Nullam ac aliquet velit. Aliquam vulputate velit imperdiet dolor tempor tristique. Pellentesque habitant morbi tristique senectus et netus et malesuada</p>
-
-                    <ul class="list-unstyled custom-list my-4">
-                        <li>Donec vitae odio quis nisl dapibus malesuada</li>
-                        <li>Donec vitae odio quis nisl dapibus malesuada</li>
-                        <li>Donec vitae odio quis nisl dapibus malesuada</li>
-                        <li>Donec vitae odio quis nisl dapibus malesuada</li>
-                    </ul>
-                    <p><a herf="#" class="btn">Explore</a></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End We Help Section -->
-
-    <!-- Start Popular Product -->
-    <div class="popular-product">
-        <div class="container">
-            <div class="row">
-
-                <div class="col-12 col-md-6 col-lg-4 mb-4 mb-lg-0">
-                    <div class="product-item-sm d-flex">
-                        <div class="thumbnail">
-                            <img src="{{asset('assets')}}/images/product-1.png" alt="Image" class="img-fluid">
-                        </div>
-                        <div class="pt-3">
-                            <h3>Nordic Chair</h3>
-                            <p>Donec facilisis quam ut purus rutrum lobortis. Donec vitae odio </p>
-                            <p><a href="#">Read More</a></p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-4 mb-4 mb-lg-0">
-                    <div class="product-item-sm d-flex">
-                        <div class="thumbnail">
-                            <img src="{{asset('assets')}}/images/product-2.png" alt="Image" class="img-fluid">
-                        </div>
-                        <div class="pt-3">
-                            <h3>Kruzo Aero Chair</h3>
-                            <p>Donec facilisis quam ut purus rutrum lobortis. Donec vitae odio </p>
-                            <p><a href="#">Read More</a></p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-4 mb-4 mb-lg-0">
-                    <div class="product-item-sm d-flex">
-                        <div class="thumbnail">
-                            <img src="{{asset('assets')}}/images/product-3.png" alt="Image" class="img-fluid">
-                        </div>
-                        <div class="pt-3">
-                            <h3>Ergonomic Chair</h3>
-                            <p>Donec facilisis quam ut purus rutrum lobortis. Donec vitae odio </p>
-                            <p><a href="#">Read More</a></p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <!-- End Popular Product -->
-    <div class="blog-section">
-        <div class="container">
-            <div class="row mb-5">
-                <div class="col-md-6">
-                    <h2 class="section-title">Recent Blog</h2>
-                </div>
-                <div class="col-md-6 text-start text-md-end">
-                    <a href="#" class="more">View All Posts</a>
-                </div>
-            </div>
-
-            <div class="row">
-
-                <div class="col-12 col-sm-6 col-md-4 mb-4 mb-md-0">
-                    <div class="post-entry">
-                        <a href="#" class="post-thumbnail"><img src="{{asset('assets')}}/images/post-1.jpg" alt="Image" class="img-fluid"></a>
-                        <div class="post-content-entry">
-                            <h3><a href="#">First Time Home Owner Ideas</a></h3>
-                            <div class="meta">
-                                <span>by <a href="#">Kristin Watson</a></span> <span>on <a href="#">Dec 19, 2021</a></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-sm-6 col-md-4 mb-4 mb-md-0">
-                    <div class="post-entry">
-                        <a href="#" class="post-thumbnail"><img src="{{asset('assets')}}/images/post-2.jpg" alt="Image" class="img-fluid"></a>
-                        <div class="post-content-entry">
-                            <h3><a href="#">How To Keep Your Furniture Clean</a></h3>
-                            <div class="meta">
-                                <span>by <a href="#">Robert Fox</a></span> <span>on <a href="#">Dec 15, 2021</a></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-sm-6 col-md-4 mb-4 mb-md-0">
-                    <div class="post-entry">
-                        <a href="#" class="post-thumbnail"><img src="{{asset('assets')}}/images/post-3.jpg" alt="Image" class="img-fluid"></a>
-                        <div class="post-content-entry">
-                            <h3><a href="#">Small Space Furniture Apartment Ideas</a></h3>
-                            <div class="meta">
-                                <span>by <a href="#">Kristin Watson</a></span> <span>on <a href="#">Dec 12, 2021</a></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
-    <div class="container relative mb-5">
-
-        <div class="sofa-img">
-            <img src="{{ asset('assets/images/sofa.png') }}"
-                 alt="Image"
-                 class="img-fluid">
-        </div>
-
-        <div class="row">
-
-            <div class="col-lg-8">
-
-                <div class="subscription-form">
-
-                    <h3 class="d-flex align-items-center">
-
-                <span class="me-1">
-                    <img src="{{ asset('assets/images/envelope-outline.svg') }}"
-                         alt="Image"
-                         class="img-fluid">
-                </span>
-
-                        <span>
-                    Subscribe to Our Newsletter
-                </span>
-
-                    </h3>
-
-                    <form action="#" class="row g-3">
-
-                        <div class="col-auto">
-                            <input type="text"
-                                   class="form-control"
-                                   placeholder="Enter your name">
-                        </div>
-
-                        <div class="col-auto">
-                            <input type="email"
-                                   class="form-control"
-                                   placeholder="Enter your email">
-                        </div>
-
-                        <div class="col-auto">
-                            <button class="btn btn-primary">
-                                <span class="fa fa-paper-plane"></span>
-                            </button>
-                        </div>
-
+                <div>
+                    <form action="{{ route('front.newsletter.subscribe') }}" method="POST" class="f-newsletter__form">
+                        @csrf
+                        <label for="newsletter-email" class="sr-only">Email address</label>
+                        <input id="newsletter-email"
+                               type="email"
+                               name="email"
+                               value="{{ old('email') }}"
+                               required
+                               placeholder="Your email address"
+                               class="f-input f-newsletter__input">
+                        <button type="submit" class="f-btn f-btn--primary">Subscribe</button>
                     </form>
 
+                    @error('email')
+                        <p class="f-field-error" role="alert">{{ $message }}</p>
+                    @enderror
+
+                    @if(session('newsletter_success'))
+                        <p class="f-field-success" role="status">{{ session('newsletter_success') }}</p>
+                    @endif
                 </div>
-
             </div>
-
         </div>
-
-    </div>
-
+    </section>
 @endsection

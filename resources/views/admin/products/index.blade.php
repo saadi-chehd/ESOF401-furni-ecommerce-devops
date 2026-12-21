@@ -45,6 +45,7 @@
 
                     <div class="card-body p-0">
 
+                        <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
 
                             <thead style="background:#3f5f45; color:white;">
@@ -56,11 +57,12 @@
                                 <th>Description</th>
                                 <th>Details</th>
                                 <th>Image</th>
-                                <th>price</th>
-                                <th>stock</th>
-                                <th>minstock</th>
-                                <th>discount</th>
-                                <th>status</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Min Stock</th>
+                                <th>Discount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                             </thead>
 
@@ -82,13 +84,14 @@
 
                                     <td>{{ $product->description }}</td>
 
-                                    <td>{{ $product->details }}</td>
+                                    <td>{{ \Illuminate\Support\Str::limit($product->detail, 80) }}</td>
 
                                     <td>
                                         @if($product->image)
-                                            <img src="{{ asset('storage/'.$product->image) }}"
+                                            <img src="{{ $product->image_url }}"
                                                  width="60"
-                                                 class="rounded">
+                                                 class="rounded"
+                                                 style="height:60px;object-fit:cover;">
                                         @endif
                                     </td>
 
@@ -141,7 +144,7 @@
                             @empty
 
                                 <tr>
-                                    <td colspan="8" class="text-center py-4">
+                                    <td colspan="13" class="text-center py-4">
                                         No products found.
                                     </td>
                                 </tr>
@@ -151,6 +154,7 @@
                             </tbody>
 
                         </table>
+                        </div>
 
                     </div>
 

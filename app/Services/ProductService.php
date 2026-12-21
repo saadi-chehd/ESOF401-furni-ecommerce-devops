@@ -50,6 +50,73 @@ class ProductService
     }
 
     /**
+     * Return paginated active products for storefront catalogue and category pages.
+     *
+     * @param  array{category_ids?: list<int>, search?: string|null, sale?: bool|null, sort?: string|null}  $filters
+     */
+    public function listStorefrontProducts(array $filters = [], int $perPage = 12): LengthAwarePaginator
+    {
+        $query = Product::with('category')->where('status', true);
+
+        if (! empty($filters['category_ids'])) {
+            $query->whereIn('category_id', $filters['category_ids']);
+        }
+
+        if (! empty($filters['sale'])) {
+            $query->where('discount', '>', 0);
+        }
+
+        if (! empty($filters['search'])) {
+            $term = trim((string) $filters['search']);
+            $query->where(function ($subQuery) use ($term): void {
+                $subQuery->where('title', 'like', "%{$term}%")
+                    ->orWhere('description', 'like', "%{$term}%")
+                    ->orWhere('keywords', 'like', "%{$term}%");
+            });
+        }
+
+        match ($filters['sort'] ?? 'featured') {
+            'newest' => $query->latest('id'),
+            'price_asc' => $query->orderBy('price', 'asc')->orderBy('id'),
+            'price_desc' => $query->orderBy('price', 'desc')->orderBy('id'),
+            default => $query->orderBy('id'),
+        };
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * Return related active products, preferring the same category.
+     *
+     * @return Collection<int, Product>
+     */
+    public function relatedProducts(Product $product, int $limit = 4): Collection
+    {
+        $sameCategory = Product::with('category')
+            ->where('status', true)
+            ->where('id', '!=', $product->id)
+            ->where('category_id', $product->category_id)
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+
+        if ($sameCategory->count() >= $limit) {
+            return $sameCategory;
+        }
+
+        $excludeIds = $sameCategory->pluck('id')->push($product->id)->all();
+
+        $extras = Product::with('category')
+            ->where('status', true)
+            ->whereNotIn('id', $excludeIds)
+            ->orderBy('id')
+            ->limit($limit - $sameCategory->count())
+            ->get();
+
+        return $sameCategory->concat($extras);
+    }
+
+    /**
      * Load product relationships for detail responses.
      */
     public function findProduct(Product $product): Product

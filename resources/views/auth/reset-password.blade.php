@@ -1,39 +1,38 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+    <h1 class="f-auth__title">Choose new password</h1>
+    <p class="f-auth__sub">Set a new password for your Furni account.</p>
+
+    <form method="POST" action="{{ route('password.store') }}" class="f-form-grid">
         @csrf
 
-        <!-- Password Reset Token -->
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label class="f-label" for="email">{{ __('Email') }}</label>
+            <input id="email" class="f-input" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username">
+            @error('email')
+                <p class="f-field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label class="f-label" for="password">{{ __('Password') }}</label>
+            <input id="password" class="f-input" type="password" name="password" required autocomplete="new-password">
+            @error('password')
+                <p class="f-field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label class="f-label" for="password_confirmation">{{ __('Confirm Password') }}</label>
+            <input id="password_confirmation" class="f-input" type="password" name="password_confirmation" required autocomplete="new-password">
+            @error('password_confirmation')
+                <p class="f-field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="f-btn f-btn--primary f-btn--full">
+            {{ __('Reset Password') }}
+        </button>
     </form>
 </x-guest-layout>

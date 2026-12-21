@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('front.home');
+Route::post('/newsletter', [HomeController::class, 'subscribeNewsletter'])->name('front.newsletter.subscribe');
 
 Route::get('/dashboard', function () {
     if (auth()->user()?->hasRole('admin')) {

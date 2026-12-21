@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -18,6 +20,7 @@ class UserController extends Controller
             compact('users')
         );
     }
+
     public function show(User $user)
     {
         $user->load('roles');
@@ -34,20 +37,36 @@ class UserController extends Controller
 
         return view(
             'admin.users.edit',
-            compact('user','roles')
+            compact('user', 'roles')
         );
     }
 
     public function update(Request $request, User $user)
     {
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['integer', 'exists:roles,id'],
         ]);
 
-        $user->roles()->sync(
-            $request->roles ?? []
-        );
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+        ]);
+
+        $user->roles()->sync($validated['roles'] ?? []);
+
+        Log::info('admin.user.updated', [
+            'target_user_id' => $user->id,
+            'admin_user_id' => auth()->id(),
+            'role_count' => count($validated['roles'] ?? []),
+        ]);
 
         return redirect()
             ->route('admin.users.index')
@@ -59,8 +78,28 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if ($user->id === auth()->id()) {
+            Log::warning('admin.user.self_delete_blocked', [
+                'admin_user_id' => auth()->id(),
+            ]);
+
+            return back()->with(
+                'error',
+                'You cannot delete your own administrator account.'
+            );
+        }
+
+        $targetUserId = $user->id;
         $user->delete();
 
-        return back();
+        Log::info('admin.user.deleted', [
+            'target_user_id' => $targetUserId,
+            'admin_user_id' => auth()->id(),
+        ]);
+
+        return back()->with(
+            'success',
+            'User deleted successfully.'
+        );
     }
 }

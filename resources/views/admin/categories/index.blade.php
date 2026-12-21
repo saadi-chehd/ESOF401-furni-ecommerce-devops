@@ -86,9 +86,9 @@
 
                                     <td>
                                         @if($category->image)
-                                            <img src="{{ asset('storage/' . $category->image) }}"
+                                            <img src="{{ $category->image_url }}"
                                                  width="60"
-                                                 style="border-radius:8px;">
+                                                 style="border-radius:8px;height:60px;object-fit:cover;">
                                         @endif
                                     </td>
 

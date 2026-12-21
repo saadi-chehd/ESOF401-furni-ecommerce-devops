@@ -146,7 +146,7 @@
                                 <th>Image</th>
                                 <td>
                                     @if($product->image)
-                                        <img src="{{ asset('storage/'.$product->image) }}"
+                                        <img src="{{ $product->image_url }}"
                                              width="180"
                                              style="border-radius:10px;">
                                     @else

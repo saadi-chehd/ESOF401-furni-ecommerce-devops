@@ -115,7 +115,7 @@
 
             @if(!empty($product->image))
                 <div class="mt-2">
-                    <img src="{{ asset('storage/'.$product->image) }}"
+                    <img src="{{ $product->image_url }}"
                          width="120"
                          class="rounded border">
                 </div>

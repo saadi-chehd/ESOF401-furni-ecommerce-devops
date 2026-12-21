@@ -1,25 +1,28 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+    <h1 class="f-auth__title">Reset password</h1>
+    <p class="f-auth__sub">
+        {{ __('Forgot your password? Enter your email address and we will send you a secure reset link.') }}
+    </p>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-auth-session-status class="f-flash f-flash--success" style="margin-bottom: 1.5rem;" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="f-form-grid">
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label class="f-label" for="email">{{ __('Email') }}</label>
+            <input id="email" class="f-input" type="email" name="email" value="{{ old('email') }}" required autofocus>
+            @error('email')
+                <p class="f-field-error">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <button type="submit" class="f-btn f-btn--primary f-btn--full">
+            {{ __('Email Password Reset Link') }}
+        </button>
     </form>
+
+    <div class="f-auth__foot">
+        Remembered your password? <a href="{{ route('login') }}">Back to sign in</a>
+    </div>
 </x-guest-layout>

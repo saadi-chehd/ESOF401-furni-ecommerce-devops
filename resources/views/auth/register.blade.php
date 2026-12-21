@@ -1,112 +1,68 @@
 <x-guest-layout>
+    <h1 class="f-auth__title">Create an account</h1>
+    <p class="f-auth__sub">Join Furni for seamless checkout, delivery tracking, and order history.</p>
 
-    <div class="text-center mb-4">
-
-        <h2 style="
-            color:#3b5d50;
-            font-size:32px;
-            font-weight:700;
-        ">
-            Create Account
-        </h2>
-
-        <p style="color:#777;">
-            Join Furni and start shopping
-        </p>
-
-    </div>
-
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" class="f-form-grid">
         @csrf
 
-        <div class="mb-3">
-            <label class="form-label">Full Name</label>
-
-            <input
-                type="text"
-                name="name"
-                value="{{ old('name') }}"
-                required
-                class="form-control"
-            >
-
+        <div>
+            <label class="f-label" for="name">Full Name</label>
+            <input id="name"
+                   type="text"
+                   name="name"
+                   value="{{ old('name') }}"
+                   required
+                   autofocus
+                   autocomplete="name"
+                   class="f-input">
             @error('name')
-            <small class="text-danger">{{ $message }}</small>
+                <p class="f-field-error">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email Address</label>
-
-            <input
-                type="email"
-                name="email"
-                value="{{ old('email') }}"
-                required
-                class="form-control"
-            >
-
+        <div>
+            <label class="f-label" for="email">Email Address</label>
+            <input id="email"
+                   type="email"
+                   name="email"
+                   value="{{ old('email') }}"
+                   required
+                   autocomplete="username"
+                   class="f-input">
             @error('email')
-            <small class="text-danger">{{ $message }}</small>
+                <p class="f-field-error">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Password</label>
-
-            <input
-                type="password"
-                name="password"
-                required
-                class="form-control"
-            >
-
+        <div>
+            <label class="f-label" for="password">Password</label>
+            <input id="password"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="new-password"
+                   class="f-input">
             @error('password')
-            <small class="text-danger">{{ $message }}</small>
+                <p class="f-field-error">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="mb-4">
-            <label class="form-label">
-                Confirm Password
-            </label>
-
-            <input
-                type="password"
-                name="password_confirmation"
-                required
-                class="form-control"
-            >
+        <div>
+            <label class="f-label" for="password_confirmation">Confirm Password</label>
+            <input id="password_confirmation"
+                   type="password"
+                   name="password_confirmation"
+                   required
+                   autocomplete="new-password"
+                   class="f-input">
         </div>
 
-        <button
-            type="submit"
-            class="btn w-100"
-            style="
-                background:#3b5d50;
-                color:white;
-                padding:12px;
-                border-radius:10px;
-            "
-        >
+        <button type="submit" class="f-btn f-btn--primary f-btn--full">
             Create Account
         </button>
-
-        <div class="text-center mt-3">
-
-            <a
-                href="{{ route('login') }}"
-                style="
-                    color:#3b5d50;
-                    text-decoration:none;
-                    font-weight:600;
-                "
-            >
-                Already have an account?
-            </a>
-
-        </div>
-
     </form>
 
+    <div class="f-auth__foot">
+        Already have an account? <a href="{{ route('login') }}">Sign in</a>
+    </div>
 </x-guest-layout>

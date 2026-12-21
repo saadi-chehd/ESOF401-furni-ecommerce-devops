@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Category extends Model
 {
@@ -17,6 +18,24 @@ class Category extends Model
         'status',
         'image'
     ];
+
+    public function getImageUrlAttribute(): string
+    {
+        if (! $this->image) {
+            return asset('images/editorial/hero-living-room.jpg');
+        }
+
+        if (Str::startsWith($this->image, ['http://', 'https://'])) {
+            return $this->image;
+        }
+
+        if (Str::startsWith($this->image, ['images/', 'assets/'])) {
+            return asset($this->image);
+        }
+
+        return asset('storage/'.ltrim($this->image, '/'));
+    }
+
     public function parent(){
         return $this->belongsTo(Category::class, 'parent_id');
     }

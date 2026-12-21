@@ -27,24 +27,56 @@ class CartController extends Controller
 
         $quantity = (int) ($validated['quantity'] ?? 1);
         $product = Product::findOrFail($productId);
+        $availableStock = (int) $product->stock;
+
+        if ($availableStock <= 0) {
+            Log::warning('cart.insufficient_stock', [
+                'user_id' => Auth::id(),
+                'product_id' => $product->id,
+                'requested_quantity' => $quantity,
+                'available_stock' => $availableStock,
+            ]);
+
+            return back()
+                ->withErrors(['quantity' => 'This piece is currently out of stock.'])
+                ->with('error', 'This piece is currently out of stock.');
+        }
 
         $cart = Cart::where('user_id', Auth::id())
             ->where('product_id', $productId)
             ->first();
 
+        $targetQuantity = ($cart?->quantity ?? 0) + $quantity;
+        if ($targetQuantity > $availableStock) {
+            Log::warning('cart.insufficient_stock', [
+                'user_id' => Auth::id(),
+                'product_id' => $product->id,
+                'requested_quantity' => $targetQuantity,
+                'available_stock' => $availableStock,
+            ]);
+
+            $message = "Only {$availableStock} unit(s) available in stock.";
+
+            return back()
+                ->withErrors(['quantity' => $message])
+                ->with('error', $message);
+        }
+
         if ($cart) {
-            $cart->quantity += $quantity;
+            $cart->quantity = $targetQuantity;
+            $cart->price = $product->effective_price;
             $cart->save();
         } else {
             Cart::create([
                 'user_id' => Auth::id(),
                 'product_id' => $productId,
                 'quantity' => $quantity,
-                'price' => $product->price,
+                'price' => $product->effective_price,
             ]);
         }
 
-        return redirect()->route('cart.index');
+        return redirect()->route('cart.index')
+            ->with('success', $product->title.' added to your bag.');
     }
 
     public function update(Request $request, Cart $cart)
@@ -61,10 +93,32 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $cart->quantity = (int) $validated['quantity'];
+        $product = $cart->product;
+        $availableStock = (int) ($product?->stock ?? 0);
+        $requestedQuantity = (int) $validated['quantity'];
+
+        if ($requestedQuantity > $availableStock) {
+            Log::warning('cart.insufficient_stock', [
+                'user_id' => Auth::id(),
+                'product_id' => $cart->product_id,
+                'requested_quantity' => $requestedQuantity,
+                'available_stock' => $availableStock,
+            ]);
+
+            $message = "Only {$availableStock} unit(s) available in stock.";
+
+            return back()
+                ->withErrors(['quantity' => $message])
+                ->with('error', $message);
+        }
+
+        $cart->quantity = $requestedQuantity;
+        if ($product) {
+            $cart->price = $product->effective_price;
+        }
         $cart->save();
 
-        return back();
+        return back()->with('success', 'Bag quantity updated.');
     }
 
     public function remove($id)
@@ -81,6 +135,6 @@ class CartController extends Controller
 
         $cart->delete();
 
-        return back();
+        return back()->with('success', 'Item removed from your bag.');
     }
 }

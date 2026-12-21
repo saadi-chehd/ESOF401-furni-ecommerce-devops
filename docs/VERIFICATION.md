@@ -1,6 +1,6 @@
 # Verification Evidence — ESOF401 Deployment & Observability
 
-All results recorded in this file were obtained by executing the corresponding commands against the actual codebase and running Docker Compose stack on **2026-12-14**.
+All results recorded in this file were obtained by executing the corresponding commands against the actual codebase and running Docker Compose stack. Baseline verification ran on **2026-12-14**; final post-redesign and post-audit verification ran on **2026-12-21**.
 
 ---
 
@@ -44,6 +44,15 @@ Actual output:
   ✓ api returns product details
   ✓ api returns 404 when product does not exist
   ✓ storefront product listing and detail pages still work
+
+   PASS  Tests\Feature\AuditComplianceTest
+  ✓ admin user update validates fields and syncs roles
+  ✓ admin cannot delete own account but can delete other user
+  ✓ cart add and update reject quantity exceeding available stock
+  ✓ checkout and cart reflect live effective discounted price matching order service
+  ✓ health failure logs error and records 503 metric
+  ✓ order api failure logs error and records 500 metric
+  ✓ logging channels are configured for json output
 
    PASS  Tests\Feature\Auth\AuthenticationTest
   ✓ login screen can be rendered
@@ -96,8 +105,16 @@ Actual output:
   ✓ user can delete their account
   ✓ correct password must be provided to delete account
 
-  Tests:    43 passed (161 assertions)
-  Duration: 2.38s
+   PASS  Tests\Feature\StorefrontRedesignTest
+  ✓ catalog seeder is idempotent and assets exist
+  ✓ homepage renders editorial sections without slider or backticks
+  ✓ catalogue supports search sale filter sorting and category routes
+  ✓ product detail page renders info stock form and related products
+  ✓ newsletter subscription validates and confirms
+  ✓ cart uses effective discounted price and checkout renders
+
+  Tests:    56 passed (346 assertions)
+  Duration: 2.72s
 ```
 
 ---
@@ -127,7 +144,7 @@ Container Laravel env:  env=production debug=false driver=mysql log_stack=daily,
   ```json
   {"status":"ok","timestamp":"2026-12-14T10:54:17+00:00","checks":{"database":{"status":"up","latency_ms":1.92},"cache":{"status":"up"},"storage":{"status":"up"}}}
   ```
-- `GET http://localhost:8080/api/products` -> `200` (4 seeded products returned)
+- `GET http://localhost:8080/api/products` -> `200` (24 seeded products across 7 categories; paginated 15 per page by default)
 - `GET http://localhost:8080/api/products/1` -> `200` (`Nordic Oak Lounge Chair`, category `Living Room`)
 - `POST http://localhost:8080/api/orders` (authenticated as `customer@furni.com`) -> `201` (order `id: 1`, `total: 249`)
 - `POST http://localhost:8080/api/orders` (authenticated as `admin@furni.com`) -> `201` (order `id: 2`, `total: 288`, 10% discount applied)
@@ -155,23 +172,15 @@ Container Laravel env:  env=production debug=false driver=mysql log_stack=daily,
 
 ---
 
-## 4. Captured Application Logs (`storage/logs/laravel-2026-12-14.log`)
+## 4. Captured Structured JSON Application Logs (`storage/logs/laravel-2026-12-21.log`)
 
-Observed directly inside `furni-app`:
-```text
-[2026-12-14 10:54:01] production.INFO: api.products.listed {"count":4,"page":1,"has_search":false,"has_category_filter":false}
-[2026-12-14 10:54:01] production.INFO: api.products.viewed {"product_id":1}
-[2026-12-14 10:54:02] production.INFO: order.created {"order_id":1,"user_id":2,"item_count":1,"total":249.0,"source":"api"}
-[2026-12-14 10:54:03] production.INFO: api.orders.listed {"user_id":2,"is_admin":false,"count":1}
-[2026-12-14 10:54:03] production.WARNING: api.auth.missing {"method":"GET","path":"api/orders","ip":"172.19.0.1"}
-[2026-12-14 10:54:04] production.WARNING: api.auth.failed {"method":"GET","path":"api/orders","ip":"172.19.0.1"}
-[2026-12-14 10:54:04] production.WARNING: api.orders.forbidden {"user_id":2,"order_id":2}
-[2026-12-14 10:54:04] production.WARNING: api.resource.not_found {"method":"GET","path":"api/products/99999"}
-[2026-12-14 10:54:04] production.WARNING: api.orders.insufficient_stock {"user_id":2,"product_id":1,"requested_quantity":99,"available_stock":24}
-[2026-12-14 10:54:14] production.ERROR: health.check_failed {"failed_checks":["database"]}
-[2026-12-14 10:54:15] production.ERROR: SQLSTATE[HY000] [2002] php_network_getaddresses: getaddrinfo for db failed: Name or service not known (Connection: mysql, Host: db, Port: 3306, Database: furni_db, SQL: select count(*) as aggregate from `products`)
+Observed directly inside `furni-app` after configuring `Monolog\Formatter\JsonFormatter` on `single`, `daily`, and `stderr`:
+```json
+{"message":"api.auth.failed","context":{"method":"GET","path":"api/orders","ip":"172.19.0.1"},"level":300,"level_name":"WARNING","channel":"production","datetime":"2026-12-21T12:23:50.857125+00:00","extra":{}}
+{"message":"api.orders.validation_failed","context":{"user_id":2,"failed_fields":["name","email","address","items"]},"level":300,"level_name":"WARNING","channel":"production","datetime":"2026-12-21T12:23:51.284136+00:00","extra":{}}
+{"message":"api.products.listed","context":{"count":24,"page":1,"has_search":false,"has_category_filter":false},"level":200,"level_name":"INFO","channel":"production","datetime":"2026-12-21T12:24:20.220717+00:00","extra":{}}
 ```
-No passwords, Basic auth credentials, emails, phone numbers, or customer addresses appear in the application log entries.
+Earlier outage verification on `2026-12-14` also captured `ERROR` entries (`health.check_failed` and database connection failure during `docker compose stop db`), and `AuditComplianceTest` verifies both `503`/`500` `ERROR` logs and `5xx` metrics. No passwords, Basic auth credentials, emails, phone numbers, or customer addresses appear in the application log entries.
 
 ---
 
@@ -183,11 +192,12 @@ No passwords, Basic auth credentials, emails, phone numbers, or customer address
 
 ### 5.2 `/metrics` Exposition Highlights
 - `app_up 1`
-- `app_info{app="furni-ecommerce",php_version="8.4.28",laravel_version="13.5.0"} 1`
+- `app_info{app="furni-ecommerce",php_version="8.4.29",laravel_version="13.5.0"} 1`
 - `http_requests_total` tracked `200`, `201`, `401`, `403`, `404`, `422`, `500`, and `503` responses with route template labels (`/`, `/products`, `/api/products`, `/api/products/{product}`, `/api/orders`, `/api/orders/{order}`, `/health`).
 - `http_request_errors_total` recorded `401`, `403`, `404`, `422` (`client_error`) and `500`, `503` (`server_error`).
-- `app_orders_created_total 2`
+- `app_orders_created_total 3`
 - `app_order_failures_total{reason="insufficient_stock"} 1`
+- `app_order_failures_total{reason="validation_error"} 1`
 
 ### 5.3 Live PromQL API Query Results (`/api/v1/query`)
 - `sum(http_requests_total)` -> `45` (subsequently rose to `64` during follow-up traffic)
@@ -202,7 +212,8 @@ No passwords, Basic auth credentials, emails, phone numbers, or customer address
 
 - `/api/health`: `{"database": "ok", "version": "11.3.0"}`
 - `/api/datasources`: `uid=prometheus`, `name=Prometheus`, `type=prometheus`, `url=http://prometheus:9090`
-- `/api/search`: `uid=esof401-furni-observability`, `title=ESOF401 — Furni E-Commerce Observability`
+- `/api/search`: `uid=esof401-furni-observability`, `title=ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`
+- Live `/api/ds/query` verification (`2026-12-21`): all 8 provisioned dashboard panels returned HTTP `200` with empty error lists and non-empty data frames.
 - `/api/ds/query` (range query across `now-15m`..`now` for the 4 core dashboard expressions):
   - **Total (`sum(http_requests_total)`):** `status=200`, `points=3`, `sample=[62, 63, 64]`
   - **Rate (`sum(rate(http_requests_total[1m]))`):** `status=200`, `points=2`, `sample=[0.0364, 0.0531]` req/s
@@ -213,5 +224,7 @@ No passwords, Basic auth credentials, emails, phone numbers, or customer address
 
 ## 7. CI/CD Status
 
-- `.github/workflows/ci.yml` validated with Ruby YAML parser (`OK YAML: .github/workflows/ci.yml`).
-- Remote GitHub Actions cloud execution has **not** run yet because this workspace is a local downloaded archive (`git status` reports no `.git` repository or remote). Pushing to GitHub `main` will trigger the workflow automatically.
+- Repository: `https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops` (public)
+- `.github/workflows/ci.yml` runs `Laravel Test Suite` (PHP 8.4, SQLite `:memory:`) followed by `Docker Image Build` (`needs: test`, `push: false`).
+- Baseline passing runs: `49285243359` (`push` on `main`, commit `3094019`) and `49308228579` (`pull_request` on `esof401-deployment-observability` / PR #1, commit `7bebe93`).
+- Pushing the final post-redesign and post-audit commit to `esof401-deployment-observability` triggers a fresh CI run on PR #1 verifying all 56 tests and the Docker image build.

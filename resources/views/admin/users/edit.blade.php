@@ -32,8 +32,12 @@
                                 <input
                                     type="text"
                                     name="name"
-                                    class="form-control"
-                                    value="{{ $user->name }}">
+                                    class="form-control @error('name') is-invalid @enderror"
+                                    value="{{ old('name', $user->name) }}"
+                                    required>
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
 
                             </div>
 
@@ -44,8 +48,12 @@
                                 <input
                                     type="email"
                                     name="email"
-                                    class="form-control"
-                                    value="{{ $user->email }}">
+                                    class="form-control @error('email') is-invalid @enderror"
+                                    value="{{ old('email', $user->email) }}"
+                                    required>
+                                @error('email')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
 
                             </div>
 
@@ -74,6 +82,12 @@
                                     </div>
 
                                 @endforeach
+                                @error('roles')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                                @error('roles.*')
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
 
                             </div>
 

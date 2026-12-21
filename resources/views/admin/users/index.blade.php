@@ -20,7 +20,16 @@
                             Users List
                         </h3>
 
-                        <table class="table table-hover">
+                        @if(session('success'))
+                            <div class="alert alert-success">{{ session('success') }}</div>
+                        @endif
+
+                        @if(session('error'))
+                            <div class="alert alert-danger">{{ session('error') }}</div>
+                        @endif
+
+                        <div class="table-responsive">
+                        <table class="table table-hover align-middle">
 
                             <thead>
                             <tr>
@@ -68,20 +77,27 @@
                                             Edit
                                         </a>
 
-                                        <form
-                                            action="{{ route('admin.users.destroy',$user->id) }}"
-                                            method="POST"
-                                            class="d-inline">
+                                        @if($user->id !== auth()->id())
+                                            <form
+                                                action="{{ route('admin.users.destroy',$user->id) }}"
+                                                method="POST"
+                                                class="d-inline">
 
-                                            @csrf
-                                            @method('DELETE')
+                                                @csrf
+                                                @method('DELETE')
 
-                                            <button
-                                                class="btn btn-danger btn-sm">
-                                                Delete
+                                                <button
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Delete this user?')">
+                                                    Delete
+                                                </button>
+
+                                            </form>
+                                        @else
+                                            <button class="btn btn-secondary btn-sm" disabled title="You cannot delete your own account">
+                                                Current
                                             </button>
-
-                                        </form>
+                                        @endif
 
                                     </td>
 
@@ -92,6 +108,7 @@
                             </tbody>
 
                         </table>
+                        </div>
 
                     </div>
 

@@ -90,7 +90,7 @@
                                 <input type="file" name="image" class="form-control mb-2">
 
                                 @if($category->image)
-                                    <img src="{{ asset('storage/'.$category->image) }}"
+                                    <img src="{{ $category->image_url }}"
                                          width="100"
                                          class="rounded border">
                                 @endif

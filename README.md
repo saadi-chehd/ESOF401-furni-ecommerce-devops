@@ -11,15 +11,15 @@ Final assignment repository for **ESOF401 — Software Engineering (Deploy and O
 ## 1. Project Overview
 
 The system under deployment is a Laravel 13 e-commerce application preserved and instrumented for production-style operations, exposing:
-- **Public Storefront (`routes/web.php`):** Home page, category browsing, product catalog, and product detail pages.
-- **Customer Cart & Checkout (`routes/web.php`):** Authenticated shopping cart management and transactional order placement (`OrderService`).
-- **Admin Panel (`routes/web.php`):** Role-protected (`role:admin`) CRUD management for categories, products, orders, and users.
-- **REST API (`routes/api.php`):**
-  - `GET /api/products` — Paginated product listing with `category_id`, `search`, `status`, and `per_page` filters.
-  - `GET /api/products/{product}` — Single product details with category metadata.
-  - `POST /api/orders` — Authenticated transactional order creation with stock validation and inventory decrement.
-  - `GET /api/orders` — Authenticated order listing (customers see their own orders; admins see all orders).
-  - `GET /api/orders/{order}` — Authenticated single order inspection (owner or admin only).
+- **Public Storefront (`routes/web.php`):** Redesigned Scandinavian editorial storefront (`public/assets/css/furni.css`, `public/assets/js/furni.js`) featuring **24 seeded products across 7 categories**, room/category browsing, search, category and sale filters, sorting (`Featured`, `Newest`, `Price: Low/High`), pagination, product detail galleries with related items, and a validated newsletter signup (`POST /newsletter`).
+- **Customer Cart & Checkout (`routes/web.php`):** Authenticated shopping cart management with stock validation, live discounted pricing, and transactional order placement (`OrderService`).
+- **Admin Panel (`routes/web.php`):** Role-protected (`role:admin`) CRUD management for categories, products, orders, and users (including validated user updates and self-deletion protection).
+- **REST API (`routes/api.php`):** Four primary business operations plus one supporting authorization/detail route:
+  - `GET /api/products` — *(Primary)* Paginated product listing with `category_id`, `search`, `status`, and `per_page` filters.
+  - `GET /api/products/{product}` — *(Primary)* Single product details with category metadata.
+  - `POST /api/orders` — *(Primary)* Authenticated transactional order creation with stock validation and inventory decrement.
+  - `GET /api/orders` — *(Primary)* Authenticated order listing (customers see their own orders; admins see all orders).
+  - `GET /api/orders/{order}` — *(Supporting)* Authenticated single-order inspection enforcing owner-or-admin authorization (`403` for other customers).
 - **Observability Endpoints (`routes/observability.php`):**
   - `GET /health` — Readiness/liveness check verifying database, cache, and writable storage.
   - `GET /metrics` — Prometheus text exposition (`text/plain; version=0.0.4; charset=utf-8`).
@@ -57,12 +57,12 @@ The system under deployment is a Laravel 13 e-commerce application preserved and
 ## 3. Technology Stack
 
 - **Backend:** PHP 8.4, Laravel 13 (`^13.0`), Laravel Breeze (`^2.4`)
-- **Frontend:** Blade templates, Tailwind CSS, Alpine.js, Vite 8
-- **Database:** MySQL 8.4 (Docker Compose) / SQLite `:memory:` (automated tests)
+- **Frontend:** Blade templates, custom Scandinavian design system (`public/assets/css/furni.css`, `public/assets/js/furni.js`), Tailwind CSS, Alpine.js, Vite 8
+- **Database:** MySQL 8.4 (Docker Compose, idempotently seeded with 24 products across 7 categories) / SQLite `:memory:` (automated tests)
 - **Web Server & Runtime:** Apache 2.4 (`php:8.4-apache`) running as non-root `www-data` on port `8080`
-- **Testing:** PHPUnit 12 (`php artisan test`)
+- **Testing:** PHPUnit 12 (`php artisan test` — **56 passing tests**)
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`)
-- **Observability:** Monolog structured logging (`daily` + `stderr`), Prometheus `v2.55.1`, Grafana `11.3.0`
+- **Observability:** Monolog structured JSON logging (`JsonFormatter` on `single`, `daily`, and `stderr`), Prometheus `v2.55.1`, Grafana `11.3.0`
 
 ---
 
@@ -110,10 +110,17 @@ docker compose up --build -d
 docker compose ps
 ```
 
-### View Application Logs
+### Reload Grafana Provisioning (After Dashboard JSON Changes)
 ```bash
-docker compose logs -f app
+docker compose restart grafana
 ```
+
+### View Application Logs (Structured JSON)
+Structured JSON application logs (`Monolog\Formatter\JsonFormatter`) are reliably written to `storage/logs/laravel-YYYY-MM-DD.log` inside the `app` container (persisted on the `app_logs` volume):
+```bash
+docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'
+```
+*(Note: `docker compose logs -f app` outputs Apache HTTP access logs and container startup messages, not the structured JSON Laravel application records.)*
 
 ### Stop the Stack (Preserving Persistent Volumes)
 ```bash
@@ -143,7 +150,7 @@ docker compose down -v
 
 ## 7. Testing Instructions
 
-Automated tests run in complete isolation using SQLite in memory (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` in `phpunit.xml`) and an isolated temporary metrics file per worker process in `tests/TestCase.php`.
+Automated tests run in complete isolation using SQLite in memory (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` in `phpunit.xml`) and an isolated temporary metrics file per worker process in `tests/TestCase.php`. The suite currently contains **56 tests** covering storefront redesign/seeding, REST APIs, authentication/authorization, admin user validation & self-delete protection, cart stock checks, discounted checkout consistency, `/health`, `/metrics` (including `5xx` counters), and structured JSON `INFO`/`WARNING`/`ERROR` logging.
 
 ```bash
 php artisan test
@@ -222,7 +229,7 @@ Both the Prometheus data source (`docker/grafana/provisioning/datasources/promet
 
 ## 13. Dashboard Explanation
 
-The provisioned dashboard **ESOF401 — Furni E-Commerce Observability** (`ESOF401` folder) includes:
+The provisioned dashboard **ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840** (`ESOF401` folder) includes:
 1. **Total HTTP Requests:** `sum(http_requests_total)`
 2. **Total Orders Created:** `app_orders_created_total`
 3. **Current Error Rate (%):** Percentage of `4xx`/`5xx` responses over the last 5 minutes.

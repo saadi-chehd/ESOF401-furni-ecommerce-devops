@@ -29,12 +29,16 @@ class OrderController extends Controller
                 ->route('cart.index');
         }
 
-        $subtotal = $cartItems->sum(function ($item) {
-            return $item->price * $item->quantity;
-        });
+        $subtotal = round($cartItems->sum(function (Cart $item): float {
+            $unitPrice = $item->product
+                ? $item->product->effective_price
+                : (float) $item->price;
 
-        $shippingPrice = 0;
-        $total = $subtotal + $shippingPrice;
+            return $unitPrice * (int) $item->quantity;
+        }), 2);
+
+        $shippingPrice = 0.0;
+        $total = round($subtotal + $shippingPrice, 2);
 
         return view(
             'front.checkout',

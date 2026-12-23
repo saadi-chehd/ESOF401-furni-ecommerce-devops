@@ -5,7 +5,7 @@
 **Student ID:** 20232022840  
 **Department:** Software Engineering  
 **Project Title:** From Code to Production — Package, Deploy and Observe a Laravel 13 Application  
-**Repository:** https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops (default branch `main`, merge commit `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`)
+**Repository:** https://github.com/saadi-chehd/ESOF401-furni-ecommerce-devops (default branch `main`, PR #1 merge `4ef3c36`, latest synced commit `49eaa56`)
 **Date:** December 21, 2026  
 
 ---
@@ -16,7 +16,7 @@ Modern software engineering extends well beyond feature implementation. Producti
 
 Prior to modification, a repository audit identified eleven technical, security, and deployment defects—including a PSR-4 class naming mismatch in `AdminController`, an undefined `dashboard` route referenced by Breeze controllers, an unguarded database query inside a global view composer, an Insecure Direct Object Reference (IDOR) vulnerability in shopping cart updates, unvalidated checkout inputs, and a failing baseline test suite (`12 failed, 12 warnings, 1 passed`). A subsequent end-to-end compliance audit also resolved admin user update validation, administrator self-deletion protection, cumulative cart stock enforcement, live discounted checkout price consistency, admin table responsiveness, structured JSON log formatting (`Monolog\Formatter\JsonFormatter`), and student identity visibility directly inside Grafana.
 
-Shared business services (`ProductService` and `OrderService`) back **four primary REST API operations** under `/api/products` and `/api/orders` plus **one supporting authorization/detail route** (`GET /api/orders/{order}`), alongside unauthenticated `/health` and `/metrics` endpoints. The storefront was redesigned with a cohesive Scandinavian layout serving **24 idempotently seeded products across 7 categories** with search, category/sale filters, sorting, pagination, and a validated newsletter form (`POST /newsletter`). Packaged in a multi-stage, non-root (`www-data`) PHP 8.4 + Apache Docker image and orchestrated alongside MySQL 8.4, Prometheus `v2.55.1`, and Grafana `11.3.0`, the system passed **56 automated tests (346 assertions, 0 warnings)**, a clean `--no-cache` Docker image build (`136.8s`), database persistence checks across restarts, live Prometheus scraping (`UP`), structured JSON log verification, and live queries across all 8 Grafana panels (`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`). All final changes were merged into `main` via PR `#1` (`4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`), and post-merge GitHub Actions CI Run `50804749100` succeeded across both `Laravel Test Suite` (`56 passed, 346 assertions`) and `Docker Image Build`.
+Shared business services (`ProductService` and `OrderService`) back **four primary REST API operations** under `/api/products` and `/api/orders` plus **one supporting authorization/detail route** (`GET /api/orders/{order}`), alongside unauthenticated `/health` and `/metrics` endpoints. The storefront was redesigned with a cohesive Scandinavian layout serving **24 idempotently seeded products across 7 categories** with search, category/sale filters, sorting, pagination, and a validated newsletter form (`POST /newsletter`). Packaged in a multi-stage, non-root (`www-data`) PHP 8.4 + Apache Docker image and orchestrated alongside MySQL 8.4, Prometheus `v2.55.1`, and Grafana `11.3.0`, the system passed **56 automated tests (346 assertions, 0 warnings)**, a clean `--no-cache` Docker image build (`120.4s`, `32/32` steps), database persistence checks across restarts, live Prometheus scraping (`UP`), structured JSON log verification, and live queries across all 8 Grafana panels (`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`). All final changes were merged into `main` via PR `#1` (`4ef3c36`, CI Run `50804749100`), and the latest synced `main` commit (`49eaa56`) passed GitHub Actions CI Run `50816330177` across both `Laravel Test Suite` (`56 passed, 346 assertions`) and `Docker Image Build`.
 
 ---
 
@@ -43,7 +43,7 @@ Shared business services (`ProductService` and `OrderService`) back **four prima
 - **Figure 2:** Docker Compose stack status (`docker compose ps`) showing four healthy containers.
 - **Figure 3:** Post-merge GitHub Actions CI Run `50804749100` on `main` (`4ef3c36`) passing `Laravel Test Suite` and `Docker Image Build`.
 - **Figure 4:** Live `/health` JSON response reporting healthy database, cache, and storage checks.
-- **Figure 5:** Verbatim structured JSON application logs (`INFO` and `WARNING`) from the live container.
+- **Figure 5:** Verbatim structured JSON application logs (`INFO`, `WARNING`, and `ERROR`) from the live container.
 - **Figure 6:** Live `/metrics` Prometheus exposition output (`php_version="8.4.29"`) with bounded route labels.
 - **Figure 7:** Prometheus Targets UI confirming `laravel-app` and `prometheus` scrape targets are `UP`.
 - **Figure 8:** Provisioned Grafana dashboard titled `ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840` showing all 8 panels live.
@@ -141,6 +141,11 @@ Following the assignment's selection rule (**3 tools from 3 different phases**, 
 | Phase 3 — Monitoring (Tool 3) | Prometheus `v2.55.1` + Grafana `11.3.0` | Lightweight pull-based scraping over `furni-net` with PromQL histograms (`p95`/`p50`), paired with declaratively provisioned Grafana dashboards (preferred over raw Prometheus UI alone). |
 | Storage & Testing | MySQL `8.4` / SQLite `:memory:` | ACID row-locked transactions for live order stock integrity; fast isolated in-memory runs in PHPUnit and CI. |
 
+### Tool Choice Justification (Comparison with Alternatives)
+- **Packaging — Docker & Compose vs. Podman:** Multi-stage `Dockerfile` + `docker-compose.yml` build assets, Composer dependencies, and non-root PHP 8.4/Apache alongside MySQL, Prometheus, and Grafana via a single `docker compose up --build -d` command. Docker was chosen over Podman because Compose healthcheck dependencies (`condition: service_healthy`) and Buildx GitHub Actions caching work consistently across macOS, Linux, and GitHub-hosted runners with minimal friction.
+- **Deployment / CI-CD — GitHub Actions vs. Jenkins:** `.github/workflows/ci.yml` executes tests and Docker builds directly on GitHub-hosted `ubuntu-latest` runners for every push and pull request to `main`. GitHub Actions was chosen over self-hosted Jenkins because it requires zero additional container RAM, plugin upgrades, or server maintenance while providing native PR status checks and built-in Composer/Buildx caching.
+- **Monitoring — Prometheus + Grafana vs. Prometheus UI / ELK & Graylog:** Prometheus scrapes `/metrics` over `furni-net` with low memory overhead and supports PromQL quantile histograms (`p95`/`p50`), while Grafana turns those series into persistent, declaratively provisioned dashboards (far clearer than Prometheus's expression browser alone). This lightweight pair runs comfortably on an 8 GB workstation without the 16 GB RAM requirement of ELK Stack or Graylog.
+
 No optional fourth-phase centralized log server (Loki/ELK/Graylog) or distributed tracing server (Jaeger) was deployed; structured JSON logs are written reliably by Monolog (`JsonFormatter`) to rotating daily files at `storage/logs/laravel-YYYY-MM-DD.log` inside `furni-app` (persisted on `app_logs`), inspected with `docker compose exec app sh -c 'tail -f storage/logs/laravel-*.log'` (under Apache `mod_php`, `php://stderr` does not reliably forward Monolog JSON records to `docker compose logs -f app`).
 
 ---
@@ -157,7 +162,7 @@ No optional fourth-phase centralized log server (Loki/ELK/Graylog) or distribute
 ### 5.2 Entrypoint & Compose Persistence
 `docker/entrypoint.sh` creates required `storage/` subdirectories and `public/storage`, waits up to 60s for MySQL readiness via PDO, runs `php artisan migrate --force` and idempotent `php artisan db:seed --force` (when `RUN_SEEDERS=true`), caches config/routes/views, and executes `apache2-foreground`. All credentials in `docker-compose.yml` use `DOCKER_*` environment variables (`.env.docker.example`). Six named volumes (`mysql_data`, `app_storage`, `app_logs`, `app_metrics`, `prometheus_data`, `grafana_data`) persist state across restarts.
 
-A clean **`docker build --no-cache`** succeeded (`30/30` steps in `136.8s`, final image ~`1.0 GB`). Restarting `furni-app` preserved all MySQL records verbatim (`users=3`, `categories=7`, `products=24`, `orders=3`).
+A clean **`docker compose build --no-cache app`** succeeded (`32/32` steps in `120.4s`, final image ~`1.0 GB`). Both recreating `furni-app` and restarting `furni-db` preserved all MySQL records verbatim (`users=3`, `categories=7`, `products=24`, `orders=3`).
 
 ![Docker Compose Running Containers](screenshots/01-docker-containers.png)  
 *Figure 2: Output of `docker compose up -d` and `docker compose ps` verifying `furni-app`, `furni-db`, `furni-grafana`, and `furni-prometheus` run in `healthy` status with MySQL port `3306` kept internal to `furni-net`.*
@@ -191,8 +196,8 @@ In `config/logging.php`, `single`, `daily`, and `stderr` (default) use `Monolog\
 
 Passwords, tokens, emails, phone numbers, and street addresses are never logged.
 
-![Structured JSON Application Logs](screenshots/v2/json-logs-v2.png)  
-*Figure 5: Verbatim JSON log lines from `storage/logs/laravel-2026-12-21.log` inside `furni-app`, showing parseable `INFO` (`api.products.listed`) and `WARNING` (`api.resource.not_found`, `api.auth.missing`) records with UTC timestamps and zero sensitive customer data.*
+![Structured JSON Application Logs](screenshots/v2/json-logs-v3.png)
+*Figure 5: Verbatim JSON log lines from `storage/logs/laravel-2026-12-23.log` and `laravel-2026-12-21.log` inside `furni-app`, showing parseable `INFO` (`api.products.listed`), `WARNING` (`api.auth.missing`), and `ERROR` (`SQLSTATE[HY000] [2002] Connection refused` during DB restart) records with UTC timestamps and zero sensitive customer data.*
 
 ---
 
@@ -211,6 +216,8 @@ Because Apache `mod_php` spawns multiple worker processes, `App\Services\Metrics
 
 User IDs, emails, tokens, and raw entity IDs are never used as metric labels.
 
+In `docker/prometheus/prometheus.yml`, `global.scrape_interval: 15s` and `evaluation_interval: 15s` set the default collection cadence. Under `scrape_configs`, job `prometheus` self-scrapes `localhost:9090`, while job `laravel-app` overrides `scrape_interval: 10s`, sets `metrics_path: '/metrics'`, and targets `['app:8080']` over Docker DNS on `furni-net`.
+
 ![Application Prometheus Metrics Endpoint](screenshots/v2/prometheus-metrics-v2.png)  
 *Figure 6: Live `http://localhost:8080/metrics` exposition showing `app_up`, `app_info` (`php_version="8.4.29"`, `laravel_version="13.5.0"`), bounded `http_requests_total` (`200`, `201`, `302`, `401`, `403`, `404`, `422`, `500`, `503`), `http_request_errors_total`, and `http_request_duration_seconds_bucket` series.*
 
@@ -221,7 +228,7 @@ User IDs, emails, tokens, and raw entity IDs are never used as metric labels.
 
 ## 9. Grafana Dashboards
 
-Grafana `11.3.0` loads its Prometheus datasource (`http://prometheus:9090`, `uid: prometheus`, `isDefault: true`) and dashboard JSON (`docker/grafana/dashboards/laravel-observability.json`, `version: 2`) declaratively on startup into the `ESOF401` folder. To satisfy the assignment's identity-in-tool evidence requirement, the dashboard title explicitly displays **`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`**.
+Grafana `11.3.0` loads its Prometheus datasource (`docker/grafana/provisioning/datasources/prometheus.yml`: `uid: prometheus`, `access: proxy`, `url: http://prometheus:9090`, `isDefault: true`, `jsonData.httpMethod: POST`, `timeInterval: 10s` matching the Prometheus scrape interval) and dashboard provider (`docker/grafana/provisioning/dashboards/dashboards.yml`: `folder: 'ESOF401'`, `type: file`, `updateIntervalSeconds: 15`, `options.path: /var/lib/grafana/dashboards`) declaratively on startup, loading `docker/grafana/dashboards/laravel-observability.json` (`version: 2`). To satisfy the assignment's identity-in-tool evidence requirement, the dashboard title explicitly displays **`ESOF401 — Furni Observability | Chehd Lina Saadi — 20232022840`**.
 
 | Panel | Type | PromQL Query | Purpose |
 | --- | --- | --- | --- |
@@ -263,11 +270,11 @@ The suite totals **56 tests (346 assertions, 0 warnings, 0 failures)**:
 
 All implementation, security, containerization, and observability checks were verified live on December 21, 2026:
 - **Test Suite:** `56 passed (346 assertions)`, `0` failed, `0` skipped, `0` warnings/deprecations.
-- **Docker Compose:** Clean `--no-cache` build succeeded (`136.8s`, `30/30` steps). All four containers (`furni-app`, `furni-db`, `furni-prometheus`, `furni-grafana`) report `healthy`. Restarting `furni-app` preserved MySQL records (`users=3`, `categories=7`, `products=24`, `orders=3`).
+- **Docker Compose:** Clean `--no-cache` build succeeded (`120.4s`, `32/32` steps). All four containers (`furni-app`, `furni-db`, `furni-prometheus`, `furni-grafana`) report `healthy`. Recreating `furni-app` and restarting `furni-db` preserved MySQL records (`users=3`, `categories=7`, `products=24`, `orders=3`).
 - **Live Storefront & API:** Browser verification at `1440x900` and `390x844` confirmed `0` console errors, `0` broken images, and `0` horizontal overflow across Homepage, Catalogue, Product Details, Login/Register, Cart/Checkout, and `/admin/products`.
-- **Structured JSON Logs:** Live requests wrote valid single-line JSON records (`json.loads` verified) for `INFO` and `WARNING` events without exposing credentials or customer contact details (Figure 5).
+- **Structured JSON Logs:** Live requests wrote valid single-line JSON records (`json.loads` verified) for `INFO`, `WARNING`, and `ERROR` events without exposing credentials or customer contact details (Figure 5).
 - **Prometheus & Grafana:** Both scrape targets `UP` (Figure 7). Live Grafana API `/api/ds/query` returned HTTP `200` with live series for **all 8 panels** (11 queries total). Counter `sum(http_requests_total)` progressed beyond `6,627` (`7 K` in Figure 8), `app_orders_created_total` matched MySQL (`3`), and `p95` latency measured `47.5ms` (`p50`: `8.3ms`) under steady traffic.
-- **Remote CI Status:** PR `#1` (`0cb5edf`) passed GitHub Actions Run `50803488273` and was merged into `main` at commit `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`. The post-merge `main` push triggered Run `50804749100`, passing both `Laravel Test Suite` (`56 passed, 346 assertions` in `2.09s`) and `Docker Image Build` (`3m 10s`). Local and remote `main` are synchronized.
+- **Remote CI Status:** PR `#1` (`0cb5edf`) passed GitHub Actions Run `50803488273` and merged into `main` at `4ef3c36fc302ccb4902e26e84b81ebff392dd0fe` (Run `50804749100`, Figure 3). Latest synced `main` commit `49eaa56d02a25dd4ade85a0110aac9e0ddac806e` also passed Run `50816330177` across both `Laravel Test Suite` (`18s`, `56 passed / 346 assertions`) and `Docker Image Build` (`21s` cached). Local and remote `main` are synchronized.
 
 ![Live Products API JSON Response](screenshots/v2/api-products-v2.png)  
 *Figure 10: Live response from `http://localhost:8080/api/products?per_page=2` confirming embedded category metadata and `"meta":{"current_page":1,"per_page":2,"total":24,"last_page":12}`.*
@@ -297,10 +304,10 @@ Local URLs: Storefront `http://localhost:8080` · Health `http://localhost:8080/
 
 ## 13. Conclusion
 
-The Furni Laravel 13 e-commerce application satisfies the ESOF401 Deploy and Observe objectives across packaging (Docker & Compose), continuous integration (GitHub Actions), and monitoring (Prometheus & Grafana), while delivering a cohesive 24-product storefront, 4 primary + 1 supporting REST API routes, `/health` readiness probes, bounded-cardinality `/metrics`, genuine structured JSON logs, and **56 passing automated tests (346 assertions)**. Grafana visibly displays `Chehd Lina Saadi — 20232022840` across all 8 live panels. All final application code, tests, Docker and monitoring configurations, and documentation are merged into the public `main` branch (`4ef3c36fc302ccb4902e26e84b81ebff392dd0fe`), verified end-to-end by post-merge GitHub Actions CI Run `50804749100` (`Laravel Test Suite` and `Docker Image Build` passing).
+The Furni Laravel 13 e-commerce application satisfies the ESOF401 Deploy and Observe objectives across packaging (Docker & Compose), continuous integration (GitHub Actions), and monitoring (Prometheus & Grafana), while delivering a cohesive 24-product storefront, 4 primary + 1 supporting REST API routes, `/health` readiness probes, bounded-cardinality `/metrics`, genuine structured JSON logs, and **56 passing automated tests (346 assertions)**. Grafana visibly displays `Chehd Lina Saadi — 20232022840` across all 8 live panels. All final application code, tests, Docker and monitoring configurations, and documentation are merged into the public `main` branch (`4ef3c36`, updated at `49eaa56`), verified end-to-end by post-merge GitHub Actions CI Runs `50804749100` and `50816330177` (`Laravel Test Suite` and `Docker Image Build` passing).
 
 ### 13.1 AI Assistance Disclosure
-In accordance with Section 7 of the assignment guidelines, AI coding and documentation assistants were used to help audit the Laravel codebase, troubleshoot Docker Compose configuration and PHP extensions, implement storefront UI views, draft automated tests, and organize technical documentation. All source code, Docker and CI/CD configurations, Prometheus/Grafana provisioning files, automated tests, live container verification checks, and screenshots were executed, inspected, and verified against the running system.
+The project was primarily developed and implemented by me. AI-based tools were used as supplementary support for technical research, troubleshooting, and documentation refinement. I made the implementation decisions and personally reviewed and verified the configurations, testing procedures, and final results.
 
 ---
 

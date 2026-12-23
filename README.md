@@ -90,9 +90,9 @@ npm run build
 php artisan serve
 ```
 
-Default seeded accounts (configured in `AdminUserSeeder` and `DatabaseSeeder`, customizable via environment variables):
-- **Admin:** `admin@furni.com` / `AdminPass123!` (`ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`)
-- **Customer:** `customer@furni.com` / `CustomerPass123!` (`DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`)
+Default seeded accounts (configured in `AdminUserSeeder` and `DatabaseSeeder`, customizable via environment variables; development-only defaults are listed in `.env.docker.example`):
+- **Admin:** `ADMIN_SEED_EMAIL` / `ADMIN_SEED_PASSWORD`
+- **Customer:** `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`
 
 ---
 
@@ -144,7 +144,7 @@ docker compose down -v
 | Health Probe | http://localhost:8080/health | JSON dependency status (`200` / `503`) |
 | Prometheus Metrics | http://localhost:8080/metrics | Prometheus text exposition format |
 | Prometheus UI | http://localhost:9090 | Targets & PromQL console |
-| Grafana UI | http://localhost:3000 | Pre-provisioned dashboard (`admin` / `admin123`) |
+| Grafana UI | http://localhost:3000 | Pre-provisioned dashboard (credentials from local environment) |
 
 ---
 
@@ -220,8 +220,7 @@ Verify target health at http://localhost:9090/targets.
 ## 12. Grafana Access
 
 - **URL:** http://localhost:3000
-- **Default Username:** `admin` (`DOCKER_GRAFANA_ADMIN_USER`)
-- **Default Password:** `admin123` (`DOCKER_GRAFANA_ADMIN_PASSWORD`)
+- **Credentials:** Configured via `DOCKER_GRAFANA_ADMIN_USER` and `DOCKER_GRAFANA_ADMIN_PASSWORD` in your local environment (see `.env.docker.example` for local development defaults).
 
 Both the Prometheus data source (`docker/grafana/provisioning/datasources/prometheus.yml`) and the dashboard (`docker/grafana/dashboards/laravel-observability.json`) are provisioned automatically on container startup.
 
